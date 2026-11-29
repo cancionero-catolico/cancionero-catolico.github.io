@@ -460,6 +460,8 @@ body.stage .runbar{display:none}
     <div>
       <h4>Autor</h4>
       <p style="margin-top:6px">Idea, diseño y desarrollo de la aplicación: <b>Pablo J. Colombini</b>.</p>
+      <p class="note" style="margin-top:8px">Canal de WhatsApp con las novedades: <a href="https://whatsapp.com/channel/0029VbE8r5B5kg72cu3Pot3u" target="_blank" rel="noopener">seguir el canal</a>.</p>
+      <p class="note" style="margin-top:6px">La app cuenta en forma anónima cuántos teléfonos la usan, para saber cuánto se difunde. No envía nombres, correos ni ningún dato personal.</p>
       <div class="mail" style="margin-top:8px"><span>Contacto:</span> <code id="mailaddr">cancionerocatolico.app@gmail.com</code> <button class="toolbtn" id="copymail">Copiar</button></div>
       <p class="note" style="margin-top:10px">¿Querés colaborar para que el cancionero siga creciendo? Escribí a ese correo y te contamos cómo.</p>
       <p class="note" style="margin-top:8px">© 2026 Pablo J. Colombini. Todos los derechos reservados sobre el diseño y el desarrollo de esta aplicación.</p>
@@ -2372,6 +2374,43 @@ function bkSection(){
   sec.querySelector('#bksave').onclick=()=>bkSave(box);
   const rb=sec.querySelector('#bkrest'); if(rb) rb.onclick=()=>bkRestoreUI(box);
   return sec }
+
+// ---------- canal de WhatsApp, compartir la app y contador anónimo ----------
+const CANAL='https://whatsapp.com/channel/0029VbE8r5B5kg72cu3Pot3u', WEBAPP='https://cancionero-catolico.github.io';
+function openExt(u){ try{ if(window.App&&App.openUrl){ App.openUrl(u); return } }catch(e){} try{ window.open(u,'_blank','noopener') }catch(e){ location.href=u } }
+async function shareApp(){
+  const text=`🎶 Cancionero Católico: cantos con letra y acordes, cambio de tono, misas armadas y salmos de cada domingo. Gratis.\n\nBajala acá: ${WEBAPP}\n\nSeguí el canal para enterarte de las novedades: ${CANAL}`;
+  try{ if(window.App&&App.share){ App.share(text); return } }catch(e){}
+  try{ if(navigator.share){ await navigator.share({text}); return } }catch(e){ if(e&&e.name==='AbortError') return }
+  try{ await navigator.clipboard.writeText(text); toast('Mensaje copiado: pegalo en WhatsApp'); return }catch(e){}
+  openExt('https://wa.me/?text='+encodeURIComponent(text)) }
+function canalSec(){
+  const sec=document.createElement('div'); sec.className='sec';
+  sec.innerHTML=`<h3>Canal de WhatsApp</h3><p class="note">En el canal avisamos los cantos nuevos y las novedades de la app. Si alguien te pasó la app, seguilo para estar al día.</p><div class="mbar"><button class="primary" id="gocanal">Seguir el canal</button><button class="toolbtn" id="goshare">Compartir la app</button></div>`;
+  sec.querySelector('#gocanal').onclick=()=>{ store.set('canalSeen',true); openExt(CANAL) };
+  sec.querySelector('#goshare').onclick=shareApp;
+  return sec }
+{ const _mas=renderMas;
+  renderMas=function(m){ _mas(m); const w=[...m.children].find(x=>x.classList&&x.classList.contains('wrap')), menu=w&&w.querySelector('.menu'); if(menu) menu.after(canalSec()) } }
+{ const _hoy=renderHoy;
+  renderHoy=function(m){ _hoy(m);
+    // una sola vez: invitación al canal (para quien recibió la app por otro lado)
+    if(store.get('canalSeen',false)||!store.get('guideSeen',false)) return;
+    const w=[...m.children].find(x=>x.classList&&x.classList.contains('wrap')); if(!w) return;
+    const c=document.createElement('div'); c.className='sec news newsbar';
+    c.innerHTML=`<div class="nbh"><p class="nbt">📢 <b>¿Ya seguís el canal?</b></p><button class="iconbtn" id="canalx" aria-label="Cerrar">✕</button></div><p class="note">En el canal de WhatsApp del Cancionero avisamos los cantos nuevos y las novedades.</p><div class="mbar" style="margin-top:8px"><button class="primary" id="canalgo">Seguir el canal</button></div>`;
+    w.insertBefore(c,w.firstChild);
+    c.querySelector('#canalx').onclick=()=>{ store.set('canalSeen',true); c.remove() };
+    c.querySelector('#canalgo').onclick=()=>{ store.set('canalSeen',true); c.remove(); openExt(CANAL) } } }
+// contador anónimo: un aviso por teléfono al instalar y uno por mes de uso. No se envía ningún dato personal.
+setTimeout(()=>{ try{
+  const h=location.hostname||''; if(/claude|localhost|127\.0\.0\.1|usercontent/.test(h)) return;
+  const plat=(window.App?'android':'web'), NS='https://abacus.jasoncameron.dev/hit/cancionero-catolico-app/';
+  const hit=k=>fetch(NS+k,{mode:'cors',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+  if(!store.get('cntInst',false)) hit('instalaciones-'+plat).then(ok=>{ if(ok) store.set('cntInst',true) });
+  const d=new Date(), mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  if(store.get('cntMes','')!==mes) hit('activos-'+mes+'-'+plat).then(ok=>{ if(ok) store.set('cntMes',mes) });
+}catch(e){} },8000);
 
 boot();
 
