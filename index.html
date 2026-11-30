@@ -8,41 +8,49 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 </head><body>
 <title>Cancionero Católico</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
+@font-face{font-family:'Alegreya';font-style:italic;font-weight:500;font-display:swap;src:url(f-alegreya-500i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya';font-style:normal;font-weight:400 800;font-display:swap;src:url(f-alegreya.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya Sans';font-style:italic;font-weight:400;font-display:swap;src:url(f-alegreyasans-400i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:400;font-display:swap;src:url(f-alegreyasans-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:500;font-display:swap;src:url(f-alegreyasans-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:700;font-display:swap;src:url(f-alegreyasans-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:800;font-display:swap;src:url(f-alegreyasans-800.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 800;font-display:swap;src:url(f-jetbrainsmono.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
 /* Cancionero Católico 3.0
    One idea carries the identity: the app wears the color of the liturgical time (verde, morado, blanco y oro, rojo).
    Everything else stays quiet: neutral paper, book typography (Alegreya), red chords like a printed songbook. */
 :root{
-  --bg:#f4f4f1; --surface:#ffffff; --sunk:#ecece8; --ink:#1d1f24; --muted:#5f636c; --line:#dfe0dc;
-  --chord:#c8102e; --chord-text:#c8102e; --hit:#ffe7a3; --gold:#b48a2c; --danger:#b42318; --paper:#ffffff;
-  --lit:#2e6b4e; --lit-deep:#1e4a36; --lit-soft:#e1ede5; --lit-on:#ffffff; --soft-ink:var(--lit-deep); --hero:var(--lit);
+  --bg:#f5f4f0; --surface:#ffffff; --sunk:#eceae4; --ink:#1c1e22; --muted:#5c616a; --line:#e0dfda;
+  --chord:#b8202f; --chord-text:#b8202f; --hit:#ffe7a3; --gold:#b48a2c; --danger:#b42318; --paper:#ffffff;
+  --lit:#2f6b4f; --lit-deep:#1f4a37; --lit-soft:#e3eee7; --lit-on:#ffffff; --soft-ink:var(--lit-deep); --hero:var(--lit);
   --f-display:"Alegreya",Georgia,"Times New Roman",serif;
   --f-body:"Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-head:"Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --navh:64px;
 }
-:root[data-lit="morado"]{--lit:#5e3f8f;--lit-deep:#3f2963;--lit-soft:#ebe4f4}
-:root[data-lit="blanco"]{--lit:#94701d;--lit-deep:#6b5012;--lit-soft:#f4ecd8}
-:root[data-lit="rojo"]{--lit:#a12b2b;--lit-deep:#731c1c;--lit-soft:#f6e1df}
-:root[data-lit="rosa"]{--lit:#b0507a;--lit-deep:#7f3355;--lit-soft:#f8e3ec}
+:root[data-lit="morado"]{--lit:#5b4489;--lit-deep:#3e2d60;--lit-soft:#ece6f4}
+:root[data-lit="blanco"]{--lit:#8a691c;--lit-deep:#634d0e;--lit-soft:#f5edda}
+:root[data-lit="rojo"]{--lit:#9b2f2f;--lit-deep:#6e1e1e;--lit-soft:#f6e3e1}
+:root[data-lit="rosa"]{--lit:#a5527a;--lit-deep:#783556;--lit-soft:#f7e5ed}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#131417; --surface:#1c1d21; --sunk:#25272c; --ink:#eceef1; --muted:#a3a7af; --line:#2e3036;
-  --chord-text:#ff8d9b; --hit:#6b5512; --gold:#e1bb63; --danger:#ff8a80; --paper:#f6f6f2; color-scheme:dark;
-  --lit:#7fbf9d; --lit-deep:#2b5a43; --lit-soft:#1d2c25; --lit-on:#0f1a14; --soft-ink:var(--lit); --hero:var(--lit-deep);}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-lit="morado"]{--lit:#b59ae0;--lit-deep:#4a3474;--lit-soft:#262033;--lit-on:#170f24}
-  :root:not([data-theme="light"])[data-lit="blanco"]{--lit:#e1bb63;--lit-deep:#6b5012;--lit-soft:#2b2618;--lit-on:#1c1606}
-  :root:not([data-theme="light"])[data-lit="rojo"]{--lit:#f08a84;--lit-deep:#7a2222;--lit-soft:#311d1c;--lit-on:#250b0b}
-  :root:not([data-theme="light"])[data-lit="rosa"]{--lit:#f0a2c4;--lit-deep:#7f3355;--lit-soft:#33202a;--lit-on:#2a0c19}}
+  --bg:#121316; --surface:#1b1d21; --sunk:#24262b; --ink:#eceef1; --muted:#a4a8b0; --line:#2d3036;
+  --chord-text:#ff8f9c; --hit:#6b5512; --gold:#e1bb63; --danger:#ff8a80; --paper:#f6f6f2; color-scheme:dark;
+  --lit:#86c2a2; --lit-deep:#2f5c46; --lit-soft:#1c2a23; --lit-on:#0d1a13; --soft-ink:var(--lit); --hero:var(--lit-deep);}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-lit="morado"]{--lit:#b9a2e0;--lit-deep:#4a3678;--lit-soft:#262035;--lit-on:#170f24}
+  :root:not([data-theme="light"])[data-lit="blanco"]{--lit:#e0be6b;--lit-deep:#6a5212;--lit-soft:#2a2517;--lit-on:#1c1606}
+  :root:not([data-theme="light"])[data-lit="rojo"]{--lit:#ee918b;--lit-deep:#7a2626;--lit-soft:#301d1c;--lit-on:#250b0b}
+  :root:not([data-theme="light"])[data-lit="rosa"]{--lit:#eea8c6;--lit-deep:#7c3958;--lit-soft:#321f29;--lit-on:#2a0c19}}
 :root[data-theme="dark"]{
-  --bg:#131417; --surface:#1c1d21; --sunk:#25272c; --ink:#eceef1; --muted:#a3a7af; --line:#2e3036;
-  --chord-text:#ff8d9b; --hit:#6b5512; --gold:#e1bb63; --danger:#ff8a80; --paper:#f6f6f2; color-scheme:dark;
-  --lit:#7fbf9d; --lit-deep:#2b5a43; --lit-soft:#1d2c25; --lit-on:#0f1a14; --soft-ink:var(--lit); --hero:var(--lit-deep);}
-:root[data-theme="dark"][data-lit="morado"]{--lit:#b59ae0;--lit-deep:#4a3474;--lit-soft:#262033;--lit-on:#170f24}
-:root[data-theme="dark"][data-lit="blanco"]{--lit:#e1bb63;--lit-deep:#6b5012;--lit-soft:#2b2618;--lit-on:#1c1606}
-:root[data-theme="dark"][data-lit="rojo"]{--lit:#f08a84;--lit-deep:#7a2222;--lit-soft:#311d1c;--lit-on:#250b0b}
-:root[data-theme="dark"][data-lit="rosa"]{--lit:#f0a2c4;--lit-deep:#7f3355;--lit-soft:#33202a;--lit-on:#2a0c19}
+  --bg:#121316; --surface:#1b1d21; --sunk:#24262b; --ink:#eceef1; --muted:#a4a8b0; --line:#2d3036;
+  --chord-text:#ff8f9c; --hit:#6b5512; --gold:#e1bb63; --danger:#ff8a80; --paper:#f6f6f2; color-scheme:dark;
+  --lit:#86c2a2; --lit-deep:#2f5c46; --lit-soft:#1c2a23; --lit-on:#0d1a13; --soft-ink:var(--lit); --hero:var(--lit-deep);}
+:root[data-theme="dark"][data-lit="morado"]{--lit:#b9a2e0;--lit-deep:#4a3678;--lit-soft:#262035;--lit-on:#170f24}
+:root[data-theme="dark"][data-lit="blanco"]{--lit:#e0be6b;--lit-deep:#6a5212;--lit-soft:#2a2517;--lit-on:#1c1606}
+:root[data-theme="dark"][data-lit="rojo"]{--lit:#ee918b;--lit-deep:#7a2626;--lit-soft:#301d1c;--lit-on:#250b0b}
+:root[data-theme="dark"][data-lit="rosa"]{--lit:#eea8c6;--lit-deep:#7c3958;--lit-soft:#321f29;--lit-on:#2a0c19}
 
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
@@ -53,7 +61,7 @@ a{color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
 [hidden]{display:none!important}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3,h4{font-family:var(--f-display);font-weight:800;letter-spacing:-.005em;margin:0;line-height:1.1;text-wrap:balance}
+h1,h2,h3,h4{font-family:var(--f-head);font-weight:800;letter-spacing:-.005em;margin:0;line-height:1.1;text-wrap:balance}
 .note{font-size:15px;color:var(--muted);margin:0}
 .note a{color:var(--lit);font-weight:700}
 
@@ -118,18 +126,18 @@ main{padding-bottom:calc(var(--navh) + 28px + env(safe-area-inset-bottom,0px))}
 .shelf a{flex:none;width:160px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;align-content:start}
 .shelf a b{font-weight:800;font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .shelf a span{font-size:14px;color:var(--muted)}
-.shelf a.k b{font-family:var(--f-display)}
+.shelf a.k b{font-family:var(--f-head)}
 
 .news{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:16px}
 .news ul{margin:10px 0 12px;padding-left:20px;display:grid;gap:6px;font-size:16px}
 /* ---------- song lists ---------- */
-.group-h{font-family:var(--f-display);font-weight:800;font-size:21px;margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.group-h{font-family:var(--f-head);font-weight:800;font-size:21px;margin:22px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .group-h small{font-family:var(--f-body);font-weight:500;font-size:14.5px;color:var(--muted)}
 ul.res{list-style:none;margin:0;padding:0}
 ul.res li{border-bottom:1px solid var(--line)}
 .r{display:grid;grid-template-columns:1fr auto;gap:1px 12px;width:100%;text-align:left;background:none;border:0;padding:12px 2px;color:inherit;text-decoration:none}
 .r .t{font-weight:700;font-size:17px;min-width:0;line-height:1.25}
-.r .k{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--f-display);font-weight:800;color:var(--lit);font-size:18px;min-width:28px;text-align:right}
+.r .k{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--f-mono);font-weight:800;color:var(--lit);font-size:18px;min-width:28px;text-align:right}
 .r .sn{grid-column:1;color:var(--muted);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r mark{background:var(--hit);color:inherit;border-radius:3px;padding:0 1px}
 .src{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);background:none;padding:0;margin-left:8px;vertical-align:1px;white-space:nowrap;opacity:.85}
@@ -172,10 +180,10 @@ footer.foot{color:var(--muted);font-size:14.5px;padding-block:24px 10px}
 .dgrp button:active{background:var(--surface)}
 .dgrp button:disabled{opacity:.35}
 .keysel{min-width:58px;text-align:center;line-height:1}
-.keysel b{font-family:var(--f-display);font-size:22px;font-weight:800}
+.keysel b{font-family:var(--f-mono);font-size:22px;font-weight:800}
 .keysel small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap}
 .keysel.changed b{color:var(--chord-text)}
-#zout{font-size:14px;font-family:var(--f-display)}#zin{font-size:22px;font-family:var(--f-display)}
+#zout{font-size:14px;font-family:var(--f-head)}#zin{font-size:22px;font-family:var(--f-head)}
 .play[aria-pressed="true"]{background:var(--lit)!important;color:var(--lit-on)}
 .speed{display:flex;align-items:center;gap:10px;padding:0 0 8px}
 .speed input{flex:1;accent-color:var(--lit)}
@@ -252,7 +260,7 @@ dl.meta dd{margin:0;min-width:0}
 .ord>li::before{content:"";position:absolute;left:5px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
 .ord>li.has::before{background:var(--lit);border-color:var(--lit)}
 .ord .mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.ord .mh b{font-family:var(--f-display);font-size:18.5px;font-weight:800}
+.ord .mh b{font-family:var(--f-head);font-size:18.5px;font-weight:800}
 .ord .addm{border:0;background:none;color:var(--lit);font-weight:800;font-size:15px;padding:2px 0}
 .ord .song{display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 12px}
 .ord .song a{flex:1;min-width:0;text-decoration:none;padding:9px 0}
@@ -371,6 +379,7 @@ body.stage .runbar{display:none}
 #txt .lyr b{cursor:pointer}
 .newsbar{padding:8px 8px 8px 14px}.newsbar .nbh{display:flex;align-items:center;gap:6px}.newsbar .nbt{flex:1;text-align:left;background:none;border:0;font:inherit;color:inherit;padding:6px 0;cursor:pointer}.newsbar .nbt span{color:var(--lit-deep);font-weight:700;margin-left:6px;text-decoration:underline}.newsbar #newsbody{padding-right:6px}
 .ordo a small{font-size:12px}
+.hero h2,#mtitle{font-family:var(--f-display)}
 </style>
 
 <div id="screen"></div>
@@ -1058,7 +1067,7 @@ function header(){
   const sc=$('screen'); let h='';
   if(tab==='hoy') h='';
   else if(tab==='cantos'||tab==='fav'){
-    h=`<header class="top"><div class="wrap"><h1>${tab==='fav'?'Favoritas':'Cantos'}</h1><button class="round lit" id="addsong" aria-label="Agregar una canción">${ICON.plus}</button></div>
+    h=`<header class="top"><div class="wrap"><h1>${tab==='fav'?'Favoritas':'Cantos'}</h1><button class="round lit" id="addsong" aria-label="Agregar un canto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" transform="rotate(-20 6.5 17.5)"/><path d="M9.3 16.6V4c0 2.2 1.6 3.4 3.2 4.4 1.2.8 2 2 1.7 3.6"/><path d="M19 13v7M15.5 16.5h7"/></svg></button></div>
     <div class="wrap searchbar"><div class="srow"><label class="search" for="q">${ICON.search}<input id="q" type="search" placeholder="Título o parte de la letra" autocomplete="off" enterkeyhint="search"></label>
     <button class="fbtn" id="fbtn" aria-pressed="false">${ICON.filter}<span id="fbtxt">Filtrar</span></button></div></div>
     ${tab==='cantos'?`<div class="wrap"><div class="seg-ctl" role="group" aria-label="Qué cantos ver">${[['all','Todos'],['book','En la app'],['web','En internet'],['mine','Mis canciones']].map(([k,n])=>`<button data-sub="${k}" aria-pressed="${sub===k}">${n}</button>`).join('')}</div></div>`:''}</header>`;
@@ -1392,6 +1401,7 @@ async function shareMisa(){
 
 // ---------- novedades (la primera es la que se muestra en Hoy) ----------
 const NEWS=[
+ {id:'n30',f:'30 de noviembre',items:['Empieza el rediseño de la app: colores litúrgicos más sobrios en modo claro y noche, títulos más limpios y las letras guardadas dentro de la app, así se ven igual con o sin internet y en todos los teléfonos.']},
  {id:'n29',f:'29 de noviembre',items:['Nueva sección <b>Lecturas del día</b>: las lecturas de la misa de cada día, con el salmo y su antífona, tomadas del Leccionario de la Conferencia Episcopal Argentina. Está en <b>Hoy</b> y en <b>Más</b>; se puede pasar de un día a otro, agrandar la letra y compartirlas por WhatsApp.','La pestaña <b>Hoy</b> quedó más ordenada: entra en una sola pantalla, con las lecturas y el salmo del domingo juntos arriba. «Abiertos hace poco» ahora está arriba en la pestaña <b>Cantos</b>. Las lecturas ahora se ven como en el misal, con el texto justificado y los títulos en rojo.','Más cantos del cantoral de la Comisión Episcopal de Liturgia, con acordes: <b>Hija de Sión</b>, <b>Un pueblo que camina</b>, <b>Arriba nuestros ramos</b>, <b>Donde hay caridad y amor</b>, <b>En nuestra oscuridad</b>, <b>La mesa del altar</b>, <b>Vamos cantando al Señor</b>, <b>Vamos cantando a comulgar</b>, <b>Salve, María, Madre de misericordia</b>, <b>Ante ti, Señor</b> y <b>Todos cantamos a ti, Señor</b>.']},
  {id:'n27',f:'27 de noviembre',items:['Cancionero completo de <b>Hakuna</b>: 125 canciones con acordes, casi todas con su enlace a Spotify para escuchar.','Las 16 canciones de <b>tuyo</b> con sus acordes oficiales y Spotify (Cuando me miras, Te amo, Recibirte, Vuelvo a casa…). <b>Tú el único rey</b> es de tuyo.','25 canciones más del <b>P. Cristóbal Fones</b>: Felices, Paz armada, Qué cálida es tu casa, Padre vuelvo a casa, Cosmos…','De Diakomusi: <b>Argentina con el Papa León</b>, <b>Hasta el cielo no paramos</b>, <b>Hágase mi paz</b>, <b>Envíanos, Padre</b>, <b>Descubre</b> y el <b>Magnificat</b> de Taizé.','En <b>Más</b>: el canal de WhatsApp del Cancionero y el botón para <b>compartir la app</b>.','Del cantoral de la Comisión Episcopal de Liturgia (CEA), para Adviento: <b>Os anunciamos el gozo</b>, <b>Alegrémonos, hermanos</b> y <b>El día llegará</b>.','Para Adviento: <b>Hoy se enciende una llama</b> (canto de la corona, completo en Spotify), el <b>Señor, ten piedad</b> de la Misa «En espera del Señor» y el <b>Santo</b> de Cristóbal Fones.']},{id:'n23b',f:'23 de noviembre, tarde',items:['Al tocar un momento de la misa en <b>Hoy</b>, primero aparecen los cantos del tiempo (Adviento, Cuaresma…).','Botón <b>Ver en Do Re Mi / C D E</b> arriba de la letra.','<b>Para escuchar</b>: video o Spotify propio en los cantos de Pastoral de Música y Recursos Católicos.','Sin el enlace a la página original en los cantos que ya están cargados en la app (queda solo en «En internet»).','<b>Qué grande, Señor</b> (Julio Olmedo) ahora se puede escuchar.','68 cantos de Pueblo de Dios que solo estaban como partitura ahora tienen su letra con acordes (por ejemplo <b>El Adviento llegó</b>).','Cantos nuevos, con video para escuchar: <b>Tú el único rey</b>, <b>Mi alma se llena de gozo</b> (Adviento), <b>Cada vez que te recibo, Señor</b>, <b>Incomparable</b>, <b>Habita en mí</b> y <b>Tómalo, acéptalo</b>.']},
  {id:'n23a',f:'23 de noviembre, mañana',items:['<b>Copia de seguridad</b> en Más: guardá tus canciones, favoritas y misas en el teléfono y en Drive.','El autor va arriba, junto al título; en la letra quedan solo letra, acordes y notas.','Los acordes ya no se enciman ni separan las palabras.']},
