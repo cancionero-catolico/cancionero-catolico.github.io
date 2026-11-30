@@ -2654,7 +2654,7 @@ renderHoy=function(m){ const r=_renderHoyH(m);
 const _renderSongsR=renderSongs;
 renderSongs=function(m,nq,words,fav,bookOnly){ const r=_renderSongsR(m,nq,words,fav,bookOnly);
   try{ if(tab!=='cantos'||fav||bookOnly||(nq&&nq.length>=2)||filtering()) return r;
-    const rec=recent.map(x=>[x,refInfo(x)]).filter(x=>x[1]); if(!rec.length) return r;
+    const seenR=new Set(); const rec=recent.map(x=>[x,refInfo(x)]).filter(x=>{ if(!x[1]) return false; const k1='h:'+x[1].hash, k2='t:'+norm(x[1].t||'').replace(/\(.*?\)/g,'').trim(); if(seenR.has(k1)||seenR.has(k2)) return false; seenR.add(k1); seenR.add(k2); return true }); if(!rec.length) return r;
     const s=document.createElement('div'); s.className='sec recs'; s.innerHTML='<h3>Abiertos hace poco</h3>';
     const sh=document.createElement('div'); sh.className='shelf';
     rec.slice(0,12).forEach(([x,i])=>{ const a=document.createElement('a'); a.href='#'+i.hash; a.className=typeof x==='number'?'k':''; a.innerHTML=`<b>${esc(i.t)}</b><span>${esc(namesOf(MOM,i.m).slice(0,1).join('')||' ')}</span>`; sh.appendChild(a) });
