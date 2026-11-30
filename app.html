@@ -535,6 +535,7 @@ body.stage .runbar{display:none}
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
+const COLL=new Intl.Collator('es',{numeric:true}); const CMP=(x,y)=>COLL.compare(x,y);
 const store={get(k,d){try{const v=localStorage.getItem('cm:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cm:'+k,JSON.stringify(v))}catch(e){}}};
 // ---------- music (English notation) ----------
 const BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -936,14 +937,14 @@ function searchSongs(pool,nq,words){
     if(li<0 && words.length>1 && words.every(w=>s.all.includes(w))){ li=s.nl.findIndex(l=>l.includes(words[0])); sc=2 }
     if(li>=0) lyr.push({s,li,score:sc});
   }
-  tit.sort((a,b)=>a.score-b.score||a.s.nt.localeCompare(b.s.nt,'es',{numeric:true}));
-  lyr.sort((a,b)=>a.score-b.score||a.s.nt.localeCompare(b.s.nt,'es',{numeric:true}));
+  tit.sort((a,b)=>a.score-b.score||CMP(a.s.nt,b.s.nt));
+  lyr.sort((a,b)=>a.score-b.score||CMP(a.s.nt,b.s.nt));
   return {tit,lyr};
 }
 const LYSTOP=new Set('a la las el los de del y o e u en que al un una lo le les se me te mi tu su no'.split(' '));
 function searchWebLyr(words,pool,skip){ const w=words.filter(x=>!LYSTOP.has(x)&&x.length>1); if(!w.length) return []; const last=w.length-1;
-  return pool.filter(x=>x.ly&&!skip.has(x)&&w.every((q,i)=>x.ly.includes(' '+q+(i===last?'':' ')))).sort((a,b)=>a.nt.localeCompare(b.nt,'es',{numeric:true})) }
-function searchWeb(nq,words,pool){ return (pool||X).filter(w=>words.every(x=>w.nx.includes(x))).sort((a,b)=>(b.nt.includes(nq)-a.nt.includes(nq))||a.nt.localeCompare(b.nt,'es',{numeric:true})) }
+  return pool.filter(x=>x.ly&&!skip.has(x)&&w.every((q,i)=>x.ly.includes(' '+q+(i===last?'':' ')))).sort((a,b)=>CMP(a.nt,b.nt)) }
+function searchWeb(nq,words,pool){ return (pool||X).filter(w=>words.every(x=>w.nx.includes(x))).sort((a,b)=>(b.nt.includes(nq)-a.nt.includes(nq))||CMP(a.nt,b.nt)) }
 function normKeepLen(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().split('').map(ch=>/[a-z0-9ñ]/.test(ch)?ch:' ').join('')}
 function hl(text,words,phrase){
   const nt=normKeepLen(text.normalize('NFC')); text=text.normalize('NFC'); const marks=new Array(text.length).fill(false);
@@ -1112,7 +1113,7 @@ function renderSongs(m,nq,words,fav,bookOnly){
     return;
   }
   const athOrd=flt.sp==='ath';
-  const items=[...upool.map(s=>({nt:s.nt,el:()=>itemUser(s)})),...pool.map(s=>({nt:s.nt,lt:s.lt,tl:s.tl,o:s.ath?s.ath.o:0,el:()=>itemSong(s)})),...[...cpool,...wpool].map(w=>({nt:w.nt,lt:w.raw.lt,tl:w.tl,el:()=>itemWeb(w)}))].sort((a,b)=>athOrd?((a.o||999)-(b.o||999)||a.nt.localeCompare(b.nt,'es',{numeric:true})):a.nt.localeCompare(b.nt,'es',{numeric:true}));
+  const items=[...upool.map(s=>({nt:s.nt,el:()=>itemUser(s)})),...pool.map(s=>({nt:s.nt,lt:s.lt,tl:s.tl,o:s.ath?s.ath.o:0,el:()=>itemSong(s)})),...[...cpool,...wpool].map(w=>({nt:w.nt,lt:w.raw.lt,tl:w.tl,el:()=>itemWeb(w)}))].sort((a,b)=>athOrd?((a.o||999)-(b.o||999)||CMP(a.nt,b.nt)):CMP(a.nt,b.nt));
   if(!items.length){ m.insertAdjacentHTML('beforeend', fav&&!filtering()?'<p class="empty">Todavía no marcaste favoritas. Abrí una canción y tocá la estrella de arriba.</p>':'<p class="empty">No hay cantos con ese filtro.</p>'); return }
   let title=filtering()?filterName():(fav?'Tus favoritas':bookOnly?'Guardadas en la app':'Todos los cantos');
   const nweb=wpool.length;
@@ -1166,12 +1167,12 @@ function renderWeb(m,nq,words){
   if(!pool.length&&WL.length){ group(m,'En la letra',`${WL.length} de otros cancioneros`,WL.map(itemWeb)); return }
   if(!pool.length){ m.insertAdjacentHTML('beforeend','<p class="empty">No hay cantos de internet con ese filtro.</p>'); return }
   const cnt=k=>pool.filter(x=>x.src===k).length;
-  group(m,filtering()?filterName():'En internet',`${pool.length.toLocaleString('es-AR')}: se abren en su página y necesitan conexión (${[['gpd','Pueblo de Dios'],['jes','Jésed'],['pdm','Pastoral de Música'],['rc','Cancionero Web'],['lc','LaCuerda']].filter(([k])=>cnt(k)).map(([k,n])=>n+' '+cnt(k)).join(', ')}). Los demás ya están en la app.`,pool.sort((a,b)=>a.nt.localeCompare(b.nt,'es',{numeric:true})).map(itemWeb),true);
+  group(m,filtering()?filterName():'En internet',`${pool.length.toLocaleString('es-AR')}: se abren en su página y necesitan conexión (${[['gpd','Pueblo de Dios'],['jes','Jésed'],['pdm','Pastoral de Música'],['rc','Cancionero Web'],['lc','LaCuerda']].filter(([k])=>cnt(k)).map(([k,n])=>n+' '+cnt(k)).join(', ')}). Los demás ya están en la app.`,pool.sort((a,b)=>CMP(a.nt,b.nt)).map(itemWeb),true);
   if(WL.length) group(m,'En la letra',`${WL.length} de otros cancioneros`,WL.map(itemWeb));
 }
 function renderMine(m,nq,words){
   let all=[...U.values()];
-  if(nq.length>=2){ const B=searchSongs(all,nq,words); all=[...B.tit,...B.lyr].map(x=>x.s) } else all.sort((a,b)=>a.nt.localeCompare(b.nt,'es',{numeric:true}));
+  if(nq.length>=2){ const B=searchSongs(all,nq,words); all=[...B.tit,...B.lyr].map(x=>x.s) } else all.sort((a,b)=>CMP(a.nt,b.nt));
   const pool=all.filter(s=>!s.comm), cpool=all.filter(s=>s.comm);
   const h=document.createElement('div'); h.className='group-h'; h.innerHTML=`Mis canciones <small>${pool.length}</small>`; m.appendChild(h);
   if(![...U.values()].some(s=>!s.comm)){ m.insertAdjacentHTML('beforeend','<p class="empty">Acá van las canciones que cargues vos. Escribí o pegá la letra con los acordes y queda guardada con búsqueda y cambio de tono, igual que las demás.</p>') }
@@ -1223,7 +1224,7 @@ function renderHoy(m){
   // season shelf
   if(SEASON.code!=='ord'&&X.length){ const pool=seasonPool(SEASON.code); if(pool.length){
     const s=document.createElement('div'); s.className='sec'; s.innerHTML=`<h3>Cantos de ${esc(SEASON_NAME[SEASON.code])} <a href="#ver-tl-${SEASON.code}">Ver los ${pool.length}</a></h3>`;
-    const sh=document.createElement('div'); sh.className='shelf'; pool.slice().sort((a,b)=>(favs.has(b.i??b.ref)-favs.has(a.i??a.ref))||a.nt.localeCompare(b.nt,'es',{numeric:true})).slice(0,14).forEach(x=>sh.appendChild(shelfCard(x)));
+    const sh=document.createElement('div'); sh.className='shelf'; pool.slice().sort((a,b)=>(favs.has(b.i??b.ref)-favs.has(a.i??a.ref))||CMP(a.nt,b.nt)).slice(0,14).forEach(x=>sh.appendChild(shelfCard(x)));
     s.appendChild(sh); w.appendChild(s) } }
   // order of mass
   const o=document.createElement('div'); o.className='sec';
@@ -1366,7 +1367,7 @@ function openPicker(code){
   const aleNo=code==='ale'&&noAleluya(), gloNo=code==='glo'&&noGloria();
   const score=x=>(sea!=='ord'&&x.tl.includes(sea)?0:sea==='ord'&&!x.tl.length?1:2)-(x.fav?2:0)+(sea==='ord'&&x.tl.length?2:0)+(x.lt==='nol'?(ORDIN.includes(code)?6:1):0)+(x.ev?3:0)+(aleNo&&/aleluy|aleluia|alleluia/.test(x.nt)?8:0);
   all.forEach(x=>{ x.use=useScore(x.ref); x.mc=misaCount(x.ref); const k=String(x.ref); x.fl=(META.nm||{})[k]?'':(META.fl[k]||''); x.rt=META.rt[k]||'' });
-  all.sort((a,b)=>(b.mc-a.mc)||score(a)-score(b)||(b.use-a.use)||a.nt.localeCompare(b.nt,'es',{numeric:true}));
+  all.sort((a,b)=>(b.mc-a.mc)||score(a)-score(b)||(b.use-a.use)||CMP(a.nt,b.nt));
   function draw(){ const q=norm(inp.value).trim(), ws=q.split(' ').filter(Boolean); const res=ws.length?all.filter(x=>ws.every(w=>x.nt.includes(w))):all;
     box.innerHTML=''; const ul=document.createElement('ul'); ul.className='res';
     res.slice(0,120).forEach(x=>{ const l=document.createElement('li'); const b=document.createElement('button'); b.className='r';
@@ -1393,7 +1394,7 @@ async function shareMisa(){
 
 // ---------- novedades (la primera es la que se muestra en Hoy) ----------
 const NEWS=[
- {id:'n30',f:'30 de noviembre',items:['Rediseño de las pantallas. <b>Cantos</b>: cada canto muestra su momento, si funciona sin internet, si tiene audio, en cuántas misas está y sus versiones; separadores por letra y un índice A–Z al costado. <b>Visor</b>: arriba solo el título, la estrella y un menú ⋮ con lo demás; abajo una barra con tono, <b>cejilla</b> (nueva), tamaño, desplazamiento y pantalla completa. <b>Misa</b>: cabecera con el color del tiempo, cada momento en su tarjeta y una barra fija con WhatsApp, Diapositivas y Empezar la misa. En <b>Hoy</b>, las celebraciones bajan en varias filas.','Empieza el rediseño de la app: colores litúrgicos más sobrios en modo claro y noche, títulos más limpios y las letras guardadas dentro de la app, así se ven igual con o sin internet y en todos los teléfonos.']},
+ {id:'n30',f:'30 de noviembre',items:['Rediseño de las pantallas. <b>Cantos</b>: cada canto muestra su momento, si funciona sin internet, si tiene audio, en cuántas misas está y sus versiones; separadores por letra y un índice A–Z al costado. <b>Visor</b>: arriba solo el título, la estrella y un menú ⋮ con lo demás; abajo una barra con tono, <b>cejilla</b> (nueva), tamaño, desplazamiento y pantalla completa. <b>Misa</b>: cabecera con el color del tiempo, cada momento en su tarjeta y una barra fija con WhatsApp, Diapositivas y Empezar la misa. En <b>Hoy</b>, las celebraciones bajan en varias filas.','La lista de cantos abre unas tres veces más rápido, y el índice A–Z es más grande: se puede tocar una letra o deslizar el dedo por la barra.','Empieza el rediseño de la app: colores litúrgicos más sobrios en modo claro y noche, títulos más limpios y las letras guardadas dentro de la app, así se ven igual con o sin internet y en todos los teléfonos.']},
  {id:'n29',f:'29 de noviembre',items:['Nueva sección <b>Lecturas del día</b>: las lecturas de la misa de cada día, con el salmo y su antífona, tomadas del Leccionario de la Conferencia Episcopal Argentina. Está en <b>Hoy</b> y en <b>Más</b>; se puede pasar de un día a otro, agrandar la letra y compartirlas por WhatsApp.','La pestaña <b>Hoy</b> quedó más ordenada: entra en una sola pantalla, con las lecturas y el salmo del domingo juntos arriba. «Abiertos hace poco» ahora está arriba en la pestaña <b>Cantos</b>. Las lecturas ahora se ven como en el misal, con el texto justificado y los títulos en rojo.','Más cantos del cantoral de la Comisión Episcopal de Liturgia, con acordes: <b>Hija de Sión</b>, <b>Un pueblo que camina</b>, <b>Arriba nuestros ramos</b>, <b>Donde hay caridad y amor</b>, <b>En nuestra oscuridad</b>, <b>La mesa del altar</b>, <b>Vamos cantando al Señor</b>, <b>Vamos cantando a comulgar</b>, <b>Salve, María, Madre de misericordia</b>, <b>Ante ti, Señor</b> y <b>Todos cantamos a ti, Señor</b>.']},
  {id:'n27',f:'27 de noviembre',items:['Cancionero completo de <b>Hakuna</b>: 125 canciones con acordes, casi todas con su enlace a Spotify para escuchar.','Las 16 canciones de <b>tuyo</b> con sus acordes oficiales y Spotify (Cuando me miras, Te amo, Recibirte, Vuelvo a casa…). <b>Tú el único rey</b> es de tuyo.','25 canciones más del <b>P. Cristóbal Fones</b>: Felices, Paz armada, Qué cálida es tu casa, Padre vuelvo a casa, Cosmos…','De Diakomusi: <b>Argentina con el Papa León</b>, <b>Hasta el cielo no paramos</b>, <b>Hágase mi paz</b>, <b>Envíanos, Padre</b>, <b>Descubre</b> y el <b>Magnificat</b> de Taizé.','En <b>Más</b>: el canal de WhatsApp del Cancionero y el botón para <b>compartir la app</b>.','Del cantoral de la Comisión Episcopal de Liturgia (CEA), para Adviento: <b>Os anunciamos el gozo</b>, <b>Alegrémonos, hermanos</b> y <b>El día llegará</b>.','Para Adviento: <b>Hoy se enciende una llama</b> (canto de la corona, completo en Spotify), el <b>Señor, ten piedad</b> de la Misa «En espera del Señor» y el <b>Santo</b> de Cristóbal Fones.']},{id:'n23b',f:'23 de noviembre, tarde',items:['Al tocar un momento de la misa en <b>Hoy</b>, primero aparecen los cantos del tiempo (Adviento, Cuaresma…).','Botón <b>Ver en Do Re Mi / C D E</b> arriba de la letra.','<b>Para escuchar</b>: video o Spotify propio en los cantos de Pastoral de Música y Recursos Católicos.','Sin el enlace a la página original en los cantos que ya están cargados en la app (queda solo en «En internet»).','<b>Qué grande, Señor</b> (Julio Olmedo) ahora se puede escuchar.','68 cantos de Pueblo de Dios que solo estaban como partitura ahora tienen su letra con acordes (por ejemplo <b>El Adviento llegó</b>).','Cantos nuevos, con video para escuchar: <b>Tú el único rey</b>, <b>Mi alma se llena de gozo</b> (Adviento), <b>Cada vez que te recibo, Señor</b>, <b>Incomparable</b>, <b>Habita en mí</b> y <b>Tómalo, acéptalo</b>.']},
  {id:'n23a',f:'23 de noviembre, mañana',items:['<b>Copia de seguridad</b> en Más: guardá tus canciones, favoritas y misas en el teléfono y en Drive.','El autor va arriba, junto al título; en la letra quedan solo letra, acordes y notas.','Los acordes ya no se enciman ni separan las palabras.']},
@@ -2714,10 +2715,13 @@ header.top .seg-ctl button[aria-pressed="true"]{background:var(--surface);color:
 .r .vs i{font:700 10.5px var(--f-mono);font-style:normal;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
 .r .vs i.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .res li.lt{border:0;font:800 13px var(--f-head);color:var(--lit);letter-spacing:.06em;padding:14px 2px 0}
-.azr{position:fixed;right:2px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:0;font:800 10px var(--f-head);color:var(--lit);user-select:none;-webkit-user-select:none;padding:4px 2px;border-radius:10px;background:color-mix(in srgb,var(--bg) 80%,transparent)}
-.azr a{padding:1.5px 4px;text-decoration:none;color:inherit}
+.azr{position:fixed;right:0;width:30px;z-index:5;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;font:800 13px var(--f-head);color:var(--soft-ink);user-select:none;-webkit-user-select:none;touch-action:none;padding:4px 0;border-radius:14px 0 0 14px;background:var(--surface);border:1px solid var(--line);border-right:0}
+.azr a{flex:1;display:grid;place-items:center;text-decoration:none;color:inherit;min-height:0}
+.azr a.on{color:var(--lit-on);background:var(--lit);border-radius:8px;margin:0 3px}
+.azb{position:fixed;right:44px;top:42%;z-index:6;width:64px;height:64px;border-radius:18px;background:var(--lit);color:var(--lit-on);display:grid;place-items:center;font:800 32px var(--f-head);box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none}
+.azb[hidden]{display:none}
 body:not(.az-on) .azr{display:none}
-.wrap.azpad{padding-right:22px}
+.wrap.azpad{padding-right:34px}
 /* visor */
 #view .vbar .wrap{gap:2px}
 #view .vtitle h2{font-size:17.5px;-webkit-line-clamp:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2807,20 +2811,33 @@ function p2letter(t){ const c=norm(String(t||'')).trim().charAt(0).toUpperCase()
 group=function(m,title,n,items,paged){ _group(m,title,n,items,paged);
   try{ const alpha=!/^En /.test(title)&&items.length>25&&!(qv&&qv.trim().length>=2); if(!alpha) return;
     const ul=m.querySelector('ul.res:last-of-type'); if(!ul) return; ul.dataset.az='1';
-    const mark=()=>{ let last=null; [...ul.children].forEach(li=>{ if(li.classList.contains('lt')){ last=li.dataset.l; return }
-      const t=li.querySelector('.t'); if(!t) return; const L=p2letter(t.textContent.replace(/^★\s*/,'')); if(L!==last){ const h=document.createElement('li'); h.className='lt'; h.dataset.l=L; h.textContent=L; ul.insertBefore(h,li); last=L } }) };
+    const mark=()=>{ const kids=ul.children; let last=null; for(let k=0;k<kids.length;k++){ const li=kids[k];
+        if(li.classList.contains('lt')){ last=li.dataset.l; continue } if(li.dataset.m){ last=li.dataset.m; continue }
+        const t=li.querySelector('.t'); if(!t) continue; const L=p2letter(t.textContent.replace(/^★\s*/,'')); li.dataset.m=L;
+        if(L!==last){ const h=document.createElement('li'); h.className='lt'; h.dataset.l=L; h.textContent=L; ul.insertBefore(h,li); k++; last=L } } };
     ul._mark=mark; mark(); new MutationObserver(()=>{ if(ul._busy) return; ul._busy=1; mark(); ul._busy=0 }).observe(ul,{childList:true});
     p2rail(ul);
   }catch(e){} };
 function p2rail(ul){
-  let r=document.querySelector('.azr'); if(!r){ r=document.createElement('nav'); r.className='azr'; r.setAttribute('aria-label','Ir a la letra'); document.body.appendChild(r) }
-  const top=(document.querySelector('header.top')||{getBoundingClientRect:()=>({bottom:120})}).getBoundingClientRect().bottom+8;
-  r.style.top=top+'px';
+  let r=document.querySelector('.azr'); if(!r){ r=document.createElement('nav'); r.className='azr'; r.setAttribute('aria-label','Ir a la letra'); document.body.appendChild(r);
+    const bub=document.createElement('div'); bub.className='azb'; bub.hidden=true; document.body.appendChild(bub) }
+  const bub=document.querySelector('.azb');
+  const place=()=>{ const hd=document.querySelector('header.top'); const top=hd?hd.getBoundingClientRect().bottom:110; const nav=document.querySelector('.nav'); const bot=nav?innerHeight-nav.getBoundingClientRect().top:64;
+    r.style.top=(Math.max(top,60)+6)+'px'; r.style.bottom=(bot+6)+'px' };
+  place(); window.addEventListener('scroll',place,{passive:true});
   r.innerHTML='ABCDEFGHIJLMNOPQRSTUVZ'.split('').map(l=>`<a href="#" data-l="${l}">${l}</a>`).join('');
-  r.onclick=e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault(); const L=a.dataset.l; const more=ul.nextElementSibling&&ul.nextElementSibling.classList.contains('more')?ul.nextElementSibling:null;
-    let guard=0; const find=()=>[...ul.querySelectorAll('li.lt')].find(h=>h.dataset.l>=L);
+  const go=L=>{ const more=ul.nextElementSibling&&ul.nextElementSibling.classList.contains('more')?ul.nextElementSibling:null;
+    let guard=0; const find=()=>{ const hs=ul.querySelectorAll('li.lt'); for(const h of hs) if(h.dataset.l>=L) return h; return null };
     while(!find()&&more&&!more.hidden&&guard++<80){ more.click(); if(ul._mark){ ul._busy=1; ul._mark(); ul._busy=0 } }
-    const h=find(); if(h){ const sc=h.closest('.scroller')||document.scrollingElement; h.scrollIntoView({block:'start'}); const hdr=document.querySelector('header.top'); if(hdr&&getComputedStyle(hdr).position!=='static') window.scrollBy(0,-hdr.getBoundingClientRect().height-6) } };
+    const h=find(); if(h){ const hdr=document.querySelector('header.top'); const off=hdr&&getComputedStyle(hdr).position!=='static'?hdr.getBoundingClientRect().height+6:0;
+      window.scrollTo(0,h.getBoundingClientRect().top+scrollY-off) } };
+  let lastL=null;
+  const at=(e)=>{ const x=r.getBoundingClientRect().left+r.offsetWidth/2; const el=document.elementFromPoint(x,e.clientY); const a=el&&el.closest&&el.closest('.azr a'); return a?a.dataset.l:null };
+  const pick=e=>{ const L=at(e); if(!L||L===lastL) return; lastL=L; bub.textContent=L; bub.hidden=false; r.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.l===L)); go(L) };
+  r.onpointerdown=e=>{ e.preventDefault(); lastL=null; try{ r.setPointerCapture(e.pointerId) }catch(_){} pick(e) };
+  r.onpointermove=e=>{ if(e.buttons||e.pointerType==='touch') pick(e) };
+  const end=()=>{ bub.hidden=true; lastL=null; r.querySelectorAll('a.on').forEach(a=>a.classList.remove('on')) };
+  r.onpointerup=end; r.onpointercancel=end; r.onclick=e=>e.preventDefault();
   document.body.classList.add('az-on'); const w=ul.closest('.wrap'); if(w) w.classList.add('azpad') }
 const _renderP2=render;
 render=function(){ document.body.classList.remove('az-on'); document.body.classList.remove('misa-dock'); const d=document.querySelector('.mdock'); if(d) d.remove(); const r=_renderP2();
