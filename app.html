@@ -1382,6 +1382,7 @@ async function shareMisa(){
 
 // ---------- novedades (la primera es la que se muestra en Hoy) ----------
 const NEWS=[
+ {id:'n29',f:'29 de noviembre',items:['Nueva sección <b>Lecturas del día</b>: las lecturas de la misa de cada día, con el salmo y su antífona, tomadas del Leccionario de la Conferencia Episcopal Argentina. Está en <b>Hoy</b> y en <b>Más</b>; se puede pasar de un día a otro, agrandar la letra y compartirlas por WhatsApp.']},
  {id:'n27',f:'27 de noviembre',items:['Cancionero completo de <b>Hakuna</b>: 125 canciones con acordes, casi todas con su enlace a Spotify para escuchar.','Las 16 canciones de <b>tuyo</b> con sus acordes oficiales y Spotify (Cuando me miras, Te amo, Recibirte, Vuelvo a casa…). <b>Tú el único rey</b> es de tuyo.','25 canciones más del <b>P. Cristóbal Fones</b>: Felices, Paz armada, Qué cálida es tu casa, Padre vuelvo a casa, Cosmos…','De Diakomusi: <b>Argentina con el Papa León</b>, <b>Hasta el cielo no paramos</b>, <b>Hágase mi paz</b>, <b>Envíanos, Padre</b>, <b>Descubre</b> y el <b>Magnificat</b> de Taizé.','En <b>Más</b>: el canal de WhatsApp del Cancionero y el botón para <b>compartir la app</b>.','Del cantoral de la Comisión Episcopal de Liturgia (CEA), para Adviento: <b>Os anunciamos el gozo</b>, <b>Alegrémonos, hermanos</b> y <b>El día llegará</b>.','Para Adviento: <b>Hoy se enciende una llama</b> (canto de la corona, completo en Spotify), el <b>Señor, ten piedad</b> de la Misa «En espera del Señor» y el <b>Santo</b> de Cristóbal Fones.']},{id:'n23b',f:'23 de noviembre, tarde',items:['Al tocar un momento de la misa en <b>Hoy</b>, primero aparecen los cantos del tiempo (Adviento, Cuaresma…).','Botón <b>Ver en Do Re Mi / C D E</b> arriba de la letra.','<b>Para escuchar</b>: video o Spotify propio en los cantos de Pastoral de Música y Recursos Católicos.','Sin el enlace a la página original en los cantos que ya están cargados en la app (queda solo en «En internet»).','<b>Qué grande, Señor</b> (Julio Olmedo) ahora se puede escuchar.','68 cantos de Pueblo de Dios que solo estaban como partitura ahora tienen su letra con acordes (por ejemplo <b>El Adviento llegó</b>).','Cantos nuevos, con video para escuchar: <b>Tú el único rey</b>, <b>Mi alma se llena de gozo</b> (Adviento), <b>Cada vez que te recibo, Señor</b>, <b>Incomparable</b>, <b>Habita en mí</b> y <b>Tómalo, acéptalo</b>.']},
  {id:'n23a',f:'23 de noviembre, mañana',items:['<b>Copia de seguridad</b> en Más: guardá tus canciones, favoritas y misas en el teléfono y en Drive.','El autor va arriba, junto al título; en la letra quedan solo letra, acordes y notas.','Los acordes ya no se enciman ni separan las palabras.']},
  {id:'n22',f:'22 de noviembre',items:['La app abre siempre en <b>Hoy</b> y ‹ vuelve a la búsqueda que estabas haciendo.','Se separaron cantos que estaban pegados y se unieron versiones del mismo canto.','Los cantos a dos columnas (Athenas, Pascua Joven) se leen en orden. La app pesa 60 MB menos.']},
@@ -2401,6 +2402,134 @@ setTimeout(()=>{ try{
   const d=new Date(), mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   if(store.get('cntMes','')!==mes) hit('activos-'+mes+'-'+plat).then(ok=>{ if(ok) store.set('cntMes',mes) });
 }catch(e){} },8000);
+
+// ---------- lecturas del día (Leccionario de la CEA) ----------
+const LECT_SRC='Textos del Leccionario de la Conferencia Episcopal Argentina.';
+const LECT_COL={v:'morado',w:'blanco',g:'verde',r:'rojo',p:'rosa',b:'negro'};
+const LECT_CACHE={};
+function lectISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }
+async function lectMonth(iso){ const m=iso.slice(0,7); if(!(m in LECT_CACHE)) LECT_CACHE[m]=await getJ('lect-'+m+'.json'); return LECT_CACHE[m] }
+async function lectDay(iso){ const M=await lectMonth(iso); if(!M||!M.days[iso]) return null; const d=M.days[iso]; return {...d,R:M.R[d.p]||[]} }
+let lectCur=null, lectSize=+store.get('lectSize',18)||18;
+(function(){
+  const s=document.createElement('section'); s.id='lview'; s.className='sheet'; s.hidden=true; s.setAttribute('aria-label','Lecturas del día');
+  s.innerHTML=`<div class="vbar"><div class="wrap">
+    <button class="iconbtn back" id="lback" aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="vtitle"><h2>Lecturas del día</h2></div>
+    <button class="iconbtn" id="lshare" aria-label="Compartir las lecturas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+  </div></div>
+  <div class="scroller"><div class="wrap" id="lbody"></div></div>`;
+  document.body.appendChild(s);
+  const st=document.createElement('style');
+  st.textContent=`#lbody{padding-bottom:48px}
+  .lnav{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+  .lnav .lday{flex:1;text-align:center;font-weight:600}
+  .lnav input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .lcel{font-family:var(--f-display);font-size:22px;line-height:1.25;margin:10px 0 2px}
+  .lmeta{color:var(--muted);font-size:14px;margin:0}
+  .lsz{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+  .lrd{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+  .lrd .lk{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lit-deep,var(--ac));font-weight:700;margin:0}
+  .lrd .llema{font-style:italic;color:var(--muted);margin:6px 0 0}
+  .lrd .lhead{font-weight:600;margin:6px 0 10px}
+  .lrd .ltx p{margin:0 0 .7em;line-height:1.6}
+  .lrd .ltx .lr{font-weight:700}
+  .lrd .ltx .lv{margin:0;line-height:1.55}
+  .lrd .ltx .lst{margin-bottom:.8em}
+  .lrd details{margin-top:12px}
+  .lrd details summary{cursor:pointer;color:var(--muted);font-size:14px}
+  .lsrc{margin-top:30px;font-size:13px;color:var(--muted)}
+  .lempty{margin-top:30px}`;
+  document.head.appendChild(st);
+  s.querySelector('#lback').onclick=()=>{ if(location.hash==='#lecturas') history.back(); else { hideAll(); } };
+  s.querySelector('#lshare').onclick=lectShare;
+})();
+const _hideAll=hideAll;
+hideAll=function(){ _hideAll(); const l=$('lview'); if(l) l.hidden=true };
+const LECT_K={lec:'Lectura',sal:'Salmo responsorial',ale:'Aclamación antes del Evangelio',ev:'Evangelio',sec:'Secuencia'};
+function lectLabels(R){
+  let n=0; const main=R.filter(r=>!r.alt); const nlec=main.filter(r=>r.k==='lec').length;
+  const ord=['Primera lectura','Segunda lectura','Tercera lectura'];
+  return R.map(r=>{ if(r.k!=='lec') return LECT_K[r.k]; if(r.alt) return 'Lectura'; const l=nlec<=3?ord[n]||'Lectura':'Lectura'; n++; return l })
+}
+function lectTx(r){
+  const L=(r.tx||'').split('\n');
+  if(r.k==='sal'){
+    // estrofas: cortan en «R.»
+    let h='', st=[];
+    const flush=()=>{ if(st.length){ h+='<div class="lst">'+st.map(x=>'<p class="lv">'+x+'</p>').join('')+'</div>'; st=[] } };
+    L.forEach(x=>{ const e=esc(x);
+      if(/^R\./.test(x)||/^O bien:/.test(x)){ flush(); h+='<p class="lr">'+e+'</p>'; return }
+      if(/\sR\.?$/.test(x)){ st.push(esc(x.replace(/\s*R\.?$/,''))+' <span class="lr">R.</span>'); flush(); return }
+      st.push(e) });
+    flush(); return h }
+  if(r.k==='ale'||r.k==='sec') return L.map(x=>'<p class="lv">'+esc(x)+'</p>').join('');
+  // prosa o verso: si casi todos los renglones son cortos, es poesía
+  const short=L.filter(x=>x.length<70).length/Math.max(1,L.length)>0.7;
+  return short?L.map(x=>'<p class="lv">'+esc(x)+'</p>').join(''):L.map(x=>'<p>'+esc(x)+'</p>').join('') }
+function lectHead(r){ return esc((r.head||'').replace(/[.\s]+$/,''))+(r.ref?' '+esc(r.ref):'') }
+async function renderLect(iso){
+  lectCur=iso; const b=$('lbody'); b.style.fontSize=lectSize+'px';
+  const dt=new Date(iso+'T12:00:00');
+  let day=dt.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); day=day.charAt(0).toUpperCase()+day.slice(1);
+  b.innerHTML=`<div class="lnav"><button class="toolbtn" id="lprev" aria-label="Día anterior">‹</button><label class="lday" for="ldate">${esc(day)}<input type="date" id="ldate" value="${iso}"></label><button class="toolbtn" id="lnext" aria-label="Día siguiente">›</button></div>
+    <div id="lcont"><p class="note">Cargando…</p></div>`;
+  const go=n=>{ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); renderLect(lectISO(d)); $('lview').querySelector('.scroller').scrollTop=0 };
+  $('lprev').onclick=()=>go(-1); $('lnext').onclick=()=>go(1);
+  const di=$('ldate'); di.onchange=()=>{ if(di.value) renderLect(di.value) };
+  b.querySelector('.lday').onclick=e=>{ try{ di.showPicker() }catch(err){} };
+  const d=await lectDay(iso); if(lectCur!==iso) return;
+  const c=$('lcont');
+  if(!d){ c.innerHTML=`<p class="empty lempty">Todavía no están cargadas las lecturas de ese día.</p>${iso!==lectISO(new Date())?'<div class="mbar"><button class="primary" id="ltoday">Ir a hoy</button></div>':''}`; const t=$('ltoday'); if(t) t.onclick=()=>renderLect(lectISO(new Date())); return }
+  const labels=lectLabels(d.R);
+  let h=`<h3 class="lcel">${esc(d.t||(d.mem&&d.mem.length?'Feria':''))}</h3>`;
+  if(d.mem&&d.mem.length) h+=`<p class="lmeta">${d.t?'También: ':'Memoria: '}${d.mem.map(esc).join(' · ')}</p>`;
+  if(d.col&&LECT_COL[d.col]) h+=`<p class="lmeta">Color ${LECT_COL[d.col]}</p>`;
+  h+=`<div class="lsz"><button class="toolbtn" id="lsm" aria-label="Letra más chica">A−</button><button class="toolbtn" id="lbg" aria-label="Letra más grande">A+</button>${iso!==lectISO(new Date())?'<button class="toolbtn" id="ltoday">Hoy</button>':''}</div>`;
+  let alt=null;
+  d.R.forEach((r,i)=>{
+    const blk=`<p class="lk">${labels[i]}</p>${r.lema?`<p class="llema">${esc(r.lema)}</p>`:''}${r.k==='sal'||r.k==='ale'?(r.ref?`<p class="lhead">${esc(r.k==='sal'?(/^\d/.test(r.ref)?'Salmo '+r.ref:r.ref.replace(/^Sal\s+/,'Salmo ')):r.ref)}</p>`:''):(r.head||r.ref?`<p class="lhead">${lectHead(r)}</p>`:'')}<div class="ltx">${lectTx(r)}</div>`;
+    if(r.alt) h+=`<details class="lrd" style="border-top:0;margin-top:6px;padding-top:0"><summary>O bien, otra opción</summary>${blk}</details>`;
+    else h+=`<div class="lrd">${blk}</div>` });
+  h+=`<p class="lsrc">${LECT_SRC}</p>`;
+  c.innerHTML=h;
+  const t=$('ltoday'); if(t) t.onclick=()=>renderLect(lectISO(new Date()));
+  $('lsm').onclick=()=>{ lectSize=Math.max(14,lectSize-1); store.set('lectSize',lectSize); b.style.fontSize=lectSize+'px' };
+  $('lbg').onclick=()=>{ lectSize=Math.min(28,lectSize+1); store.set('lectSize',lectSize); b.style.fontSize=lectSize+'px' };
+}
+async function lectShare(){
+  const d=await lectDay(lectCur); if(!d) return;
+  const labels=lectLabels(d.R);
+  const dt=new Date(lectCur+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  let t=`📖 Lecturas del ${dt}\n${d.t||(d.mem||[]).join(' · ')}\n`;
+  d.R.forEach((r,i)=>{ if(r.alt) return; t+=`\n*${labels[i]}*${r.k==='sal'?' '+(r.ref||''):r.ref&&r.k!=='ale'?' — '+(r.head||'').replace(/[.\s]+$/,'')+' '+r.ref:''}\n${r.tx}\n` });
+  t+=`\n${LECT_SRC}\nCancionero Católico: ${typeof WEBAPP!=='undefined'?WEBAPP:''}`;
+  try{ if(window.App&&App.share){ App.share(t); return } }catch(e){}
+  try{ if(navigator.share){ await navigator.share({text:t}); return } }catch(e){ if(e&&e.name==='AbortError') return }
+  try{ await navigator.clipboard.writeText(t); toast('Lecturas copiadas'); return }catch(e){}
+}
+function openLect(iso){ cur=null; showSheet('lview'); renderLect(iso||lectISO(new Date())) }
+const _route=route;
+route=function(){ const h=decodeURIComponent(location.hash.slice(1)); if(h==='lecturas'){ openLect(); return } return _route() };
+// en Hoy: tarjeta con las lecturas del día
+const _renderHoyL=renderHoy;
+renderHoy=function(m){ const r=_renderHoyL(m);
+  try{ const w=[...m.children].find(e=>e.classList&&e.classList.contains('wrap')); if(!w) return r;
+    const card=document.createElement('div'); card.className='sec';
+    card.innerHTML=`<h3>Lecturas de hoy</h3><p class="note" id="lhoy">Cargando…</p><div class="mbar" style="margin-top:10px"><a class="primary" href="#lecturas" style="text-decoration:none">Leer las lecturas</a></div>`;
+    w.insertBefore(card,w.firstChild&&w.firstChild.classList&&w.firstChild.classList.contains('news')?w.firstChild.nextSibling:w.firstChild);
+    lectDay(lectISO(new Date())).then(d=>{ const p=card.querySelector('#lhoy'); if(!p) return; if(!d){ card.remove(); return }
+      const ev=d.R.find(x=>x.k==='ev'&&!x.alt); const ev2=ev?(ev.head||'').replace(/^.*según\s+/,'').replace(/[.\s]+$/,'')+' '+(ev.ref||''):'';
+      p.textContent=(d.t||((d.mem||[])[0]?'Memoria: '+d.mem[0]:''))+(ev2?' · Evangelio: '+ev2:'') });
+  }catch(e){}
+  return r };
+// en Más
+const _renderMasL=renderMas;
+renderMas=function(m){ const r=_renderMasL(m);
+  try{ const menu=m.querySelector('.menu'); if(menu){ const li=document.createElement('li');
+    li.innerHTML=`<a href="#lecturas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/></svg><span>Lecturas del día<small>Del Leccionario de la Conferencia Episcopal Argentina</small></span></a>`;
+    const dom=menu.querySelector('#godom'); const at=dom?dom.closest('li'):null; menu.insertBefore(li,at); } }catch(e){}
+  return r };
 
 boot();
 
