@@ -1734,7 +1734,7 @@ function openUser(s){
   runBar('u'+s.id);
 }
 function renderUserBody(){ const s=cur.s; s.key=userKey(s);
-  if(cur.sheet&&cur.pages){ $('txt').innerHTML=`<div class="gpwrap"><div class="gpsheet" style="width:${Math.round(Math.max(1,cur.z||1)*100)}%">${Array.from({length:cur.pages},(_,i)=>`<img src="${'pages/gp'+'_'+cur.id.slice(1)+'_'+i}.webp" alt="Partitura de ${esc(s.t)}, hoja ${i+1}" loading="lazy">`).join('')}</div></div>`; return }
+  if(cur.sheet&&cur.pages){ $('txt').innerHTML=`<div class="gpwrap"><div class="gpsheet" style="width:${Math.round(Math.max(1,cur.z||1)*100)}%">${Array.from({length:cur.pages},(_,i)=>`<img src="${'gp'+'_'+cur.id.slice(1)+'_'+i}.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='pages/'+this.getAttribute('src')}" alt="Partitura de ${esc(s.t)}, hoja ${i+1}" loading="lazy">`).join('')}</div></div>`; return }
   setSub(credText(s)||s.au||''); $('txt').innerHTML=`<div class="txtsong">${renderText(s,cur.n)}</div>`; applyZoom(false) }
 // ---------- zoom (buttons + two-finger pinch), remembered per song ----------
 window.addEventListener('resize',()=>{ if(cur&&cur.kind==='u') renderUserBody(); else if(cur&&cur.tx) renderOwnBody() });
