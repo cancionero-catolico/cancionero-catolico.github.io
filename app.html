@@ -1646,7 +1646,7 @@ function openSong(s){
   if(s.ath) info+=`<p style="margin:0 0 8px"><b>${esc(s.ath.cel)}${s.ath.cy&&!/ciclo/i.test(s.ath.cel)?', ciclo '+esc(s.ath.cy):''}</b><br>${esc(s.ath.ref)}</p>`;
   info+=evBox(s.ev,s.evo);
   if(s.fix) info+=`<p class="note" style="margin:0 0 8px">Los acordes van escritos en la partitura, en el tono original (en esta hoja no se puede cambiar el tono).</p>`;
-  if(!s.ath) info+=(s.au?`<p style="margin:0 0 8px"><span class="note">Autor o intérprete:</span> <b>${esc(s.au)}</b></p>`:'')+tagLinks(s);
+  if(!s.ath) info+=(s.au?`<p style="margin:0 0 8px"><span class="note">Autor o intérprete:</span> <b>${esc(s.au)}</b></p>`:'')+(s.tema?`<p style="margin:0 0 8px"><span class="note">Tema:</span> ${esc(s.tema)}</p>`:'')+tagLinks(s);
   if(!s.s.length) info+=`<p class="note">${s.fu?'Letra y acordes: '+esc(s.fu)+'.':'Sumado al cancionero.'}</p>`;
   else info+=`<p class="note">${s.src==='bev'?'Partitura '+book.replace(/^del/,'del'):'Página '+num(first)+(last!==first?'–'+num(last):'')+' '+book}.`+(s.w?` También está en <a href="${esc(WBASE||'https://www.pastoraldemusica.org.ar/cancionero/cancion.php?id=')}${s.w}" target="_blank" rel="noopener">Pastoral de Música</a>, con audio y otras versiones.`:'')+'</p>';
   info+=altBlock(s.alt,s.hide);
