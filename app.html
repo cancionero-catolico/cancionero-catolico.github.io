@@ -997,7 +997,7 @@ function li(t,sn,k,hash,opts={}){
   const src=opts.src&&(opts.net||dupTitles().has(norm(up(t))))?`<span class="src${opts.gpd?' gpd':''}">${esc(opts.src)}</span>`:'';
   const ev=opts.ev?'<span class="src ev">Origen evangélico</span>':'';
   const key=/^c\d+$/.test(hash)?hash.slice(1):hash;
-  if(!(META.nm||{})[key]&&(dupTitles().has(norm(up(t)))||ORDT.test(norm(t).trim()))){ const fl=META.fl[key], rt=META.rt[key]; if(fl) sn=`<i>“${esc(fl)}”</i>`+(rt?' · '+esc(rt):'')+(sn?' · '+sn:'') }
+  if(!(META.nm||{})[key]&&(dupTitles().has(norm(up(t)))||ORDT.test(norm(t).trim()))){ const fl=META.fl[key], rt=META.rt[key]; if(fl) sn=`<i>“${esc(decap(fl))}”</i>`+(rt?' · '+esc(rt):'')+(sn?' · '+sn:'') }
   const mc=misaCount(/^\d+$/.test(key)?+key:key); if(mc) sn+=(sn?' · ':'')+`<b>en ${mc} misa${mc>1?'s':''}</b>`;
   b.innerHTML=`<span class="t">${star}${esc(up(t))}${src}${ev}</span><span class="sn">${sn}</span><span class="k${opts.ico?' ico':''}">${esc(k)}</span>`;
   el.appendChild(b); return el }
@@ -1334,8 +1334,8 @@ function inMisa(){ return !!cur&&list.some(r=>String(r)===String(refOf())) }
 function misaKey(){ if(!inMisa()) return; const v=lk[String(refOf())]; if(v!=null) cur.n=v }
 function misaNoteUI(){ const b=$('mnote'); if(!b) return; if(!inMisa()){ b.hidden=true; b.innerHTML=''; return }
   const r=String(refOf()), t=ln[r]||''; b.hidden=false;
-  b.innerHTML=t?`<div class="mnote"><span>📝 ${esc(t)}</span><button class="toolbtn" id="mnedit">Cambiar</button></div>`:`<button class="toolbtn" id="mnedit">📝 Nota para esta misa</button>`;
-  $('mnedit').onclick=()=>{ const v=prompt('Nota para este canto en esta misa (por ejemplo: solo estribillo, 2 veces, entra la flauta)',t); if(v==null) return; if(v.trim()) ln[r]=v.trim().slice(0,140); else delete ln[r]; store.set('ln',ln); misaNoteUI() } }
+  b.innerHTML=t?`<div class="mnote"><span>📝 ${esc(t)}</span><button class="toolbtn" id="mnedit">Cambiar</button></div>`:`<button class="toolbtn" id="mnedit">📝 Nota para ${isOr()?'este momento':'esta misa'}</button>`;
+  $('mnedit').onclick=()=>{ const v=prompt('Nota para este canto '+(isOr()?'en este momento de oración':'en esta misa')+' (por ejemplo: solo estribillo, 2 veces, entra la flauta)',t); if(v==null) return; if(v.trim()) ln[r]=v.trim().slice(0,140); else delete ln[r]; store.set('ln',ln); misaNoteUI() } }
 function momentOf(r){ return lm[lkey(r)]||null }
 function saveList(){ store.set('list',list); const keep={},k2={},n2={}; list.forEach(r=>{ const k=lkey(r); if(lm[k]) keep[k]=lm[k]; if(lk[k]!=null) k2[k]=lk[k]; if(ln[k]) n2[k]=ln[k] }); lm=keep; lk=k2; ln=n2; store.set('lm',lm); store.set('lk',lk); store.set('ln',ln); updCount() }
 function updCount(){ const b=$('lcount'); b.hidden=!list.length; b.textContent=list.length }
@@ -1412,7 +1412,7 @@ function openPicker(code){
     box.innerHTML=''; const ul=document.createElement('ul'); ul.className='res';
     res.slice(0,120).forEach(x=>{ const l=document.createElement('li'); const b=document.createElement('button'); b.className='r';
       const inS=sea!=='ord'&&x.tl.includes(sea);
-      b.innerHTML=`<span class="t">${x.fav?'<span style="color:var(--gold)">★</span> ':''}${esc(up(x.t))}</span><span class="sn">${[x.fl?`<i>“${esc(x.fl)}”</i>`:'',x.mc?`<b>en ${x.mc} misa${x.mc>1?'s':''}</b>`:''].filter(Boolean).join(' · ')}${(x.fl||x.mc)&&[x.rt,x.sub].some(Boolean)?' · ':''}${esc([x.rt,x.sub,x.lt==='lit'?'Litúrgico':x.lt==='nol'?'No litúrgico':'',x.ev?'Origen evangélico: mejor para retiros':'',inS?SEASON_NAME[sea]:''].filter(Boolean).join(' · '))}</span><span class="k">${list.includes(x.ref)?'✓':'+'}</span>`;
+      b.innerHTML=`<span class="t">${x.fav?'<span style="color:var(--gold)">★</span> ':''}${esc(up(x.t))}</span><span class="sn">${[x.fl?`<i>“${esc(decap(x.fl))}”</i>`:'',x.mc?`<b>en ${x.mc} misa${x.mc>1?'s':''}</b>`:''].filter(Boolean).join(' · ')}${(x.fl||x.mc)&&[x.rt,x.sub].some(Boolean)?' · ':''}${esc([x.rt,x.sub,x.lt==='lit'?'Litúrgico':x.lt==='nol'?'No litúrgico':'',x.ev?'Origen evangélico: mejor para retiros':'',inS?SEASON_NAME[sea]:''].filter(Boolean).join(' · '))}</span><span class="k">${list.includes(x.ref)?'✓':'+'}</span>`;
       b.onclick=()=>{ addToMisa(x.ref,code); close(); render(); toast(`«${x.t}» va en ${artMom(nameIn(MOM,code))}`) }; l.appendChild(b); ul.appendChild(l) });
     if(!res.length) box.innerHTML='<p class="empty">No encontré cantos para este momento con esa búsqueda.</p>'; else box.appendChild(ul) }
   inp.addEventListener('input',draw); draw();
@@ -2927,6 +2927,7 @@ body:not(.az-on) .azr{display:none}
 #view .keysel{min-width:44px}
 #view #cejb{width:auto;min-width:40px;padding:0 6px;display:flex;gap:4px;align-items:center;font:700 12.5px var(--f-head)}
 #view .dock .sp{flex:1}
+#view:has(.runbar) .dock{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #vmenu{position:fixed;z-index:70;right:10px;width:250px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:6px}
 #vmenu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px;border-radius:9px;font:600 15px var(--f-body);color:var(--ink);text-align:left}
 #vmenu button:active{background:var(--sunk)}
@@ -3860,7 +3861,7 @@ function rzDespues(){ const m=rzMode(); const sea=rzSeason(); rzSteps('Después 
   return r } }
 // en Misa: rezar antes y después
 { const _rmi=renderMisa; renderMisa=function(m){ const r=_rmi(m);
-  try{ const h=m.querySelector('.misa-h'); if(h&&!m.querySelector('.rz-misa')){ const d=document.createElement('div'); d.className='rz-misa'; d.innerHTML=`<p class="rz-mh">${RZ_ICON.pray}Rezar</p><div class="rz-mchips"><a href="#rezar-preparar">Antes de elegir los cantos</a><a href="#rezar-ensayo">Antes de ensayar</a><a href="#rezar-antes">Antes de la misa</a><a href="#rezar-despues">Después de la misa</a></div>`; h.after(d) } }catch(e){}
+  try{ const h=m.querySelector('.misa-h'); if(h&&!m.querySelector('.rz-misa')){ const d=document.createElement('div'); d.className='rz-misa'; d.innerHTML=`<p class="rz-mh">${RZ_ICON.pray}Rezar</p><div class="rz-mchips"><a href="#rezar-preparar">Antes de elegir los cantos</a><a href="#rezar-ensayo">Antes de ensayar</a>${isOr()?'<a href="#rezar-tocar">Antes de tocar</a>':'<a href="#rezar-antes">Antes de la misa</a><a href="#rezar-despues">Después de la misa</a>'}</div>`; h.after(d) } }catch(e){}
   return r } }
 // cada canto se abre siempre con acordes; «Solo letra» vale solo para ese canto
 { const _ss=showSheet; showSheet=function(id){ if(id==='view'){ try{ store.set('solo',false) }catch(e){} } return _ss.apply(this,arguments) } }
