@@ -1011,7 +1011,7 @@ function dupTitles(){ const n=(D?D.songs.length:0)+X.length+U.size; if(DUPS&&DUP
 function bookName(s){ return s.src==='pj'?'Pascua Joven':(s.src==='ath'||s.src==='ach')?'Athenas':s.src==='bev'?'Bevilacqua':'' }
 function itemSong(s,snip){ return li(s.t, snip||esc(songSub(s)), '', 'c'+s.i, {fav:favs.has(s.i),ev:s.ev,src:bookName(s)}) }
 function itemUser(s,snip){ return li(s.t, snip||esc(s.comm?[s.au,s.by?'enviado por '+s.by:''].filter(Boolean).join(' · '):(s.au||'')), s.comm?'':'mía', 'u'+s.id, {fav:favs.has('u'+s.id),ico:true,src:s.comm?'Comunidad':''}) }
-function itemWeb(x){ return li(x.t, esc(extSub(x)), x.src==='gpd'&&x.raw.mp3?'♪':'', x.ref, {fav:favs.has(x.ref),ev:x.raw.ev,src:x.badge,gpd:x.src==='gpd',ico:x.src!=='cm',net:x.src!=='cm'&&!ITX[x.ref]}) }
+function itemWeb(x){ return li(x.t, esc(extSub(x)), x.src==='gpd'&&x.raw.mp3?'♪':'', x.ref, {fav:favs.has(x.ref),ev:x.raw.ev,src:x.badge,gpd:x.src==='gpd',ico:x.src!=='cm',net:!inApp(x)}) }
 function extSub(x){
   if(x.src==='cm') return x.web?extSub(XM.get(x.web)):'';
   if(x.src==='gpd') return okAu((x.raw.l||[])[0]);
@@ -1586,7 +1586,7 @@ function remember(r){ recent=[r,...recent.filter(x=>x!==r)].slice(0,16); store.s
 function misaCount(r){ let n=0; const k=String(r); (typeof misas==='function'?misas():[]).forEach(m=>{ if(m.list.some(x=>String(x)===k)) n++ }); return n }
 function useScore(r){ const u=store.get('uso',{})||{}; return misaCount(r)*5+(u[String(r)]||0) }
 // ---------- cantos repetidos: un solo canto en la lista y sus versiones adentro ----------
-function inApp(x){ return x.src==='cm'||!!ITX[x.ref] }
+function inApp(x){ return x.src==='cm'||!!ITX[x.ref]||!!(ITX._gp&&ITX._gp[x.ref]) }
 function grpRank(r){ if(typeof r==='number') return D.songs[r]&&!D.songs[r].src?0:3; const x=XM.get(r); return !x?9:x.src==='cm'?1:ITX[r]?2:4 }
 function applyGroups(){ VG=new Map(); (META.gr||[]).forEach(g0=>{
     const g=g0.filter(r=>typeof r==='number'?!!D.songs[r]:XM.has(r)); if(g.length<2) return;
@@ -1830,7 +1830,7 @@ function openCm(x){ const s={id:x.ref,t:x.t,tx:x.raw.tx,au:x.raw.au||'',k:x.raw.
   $('vbtns').innerHTML=ytButton(x.t,'canción católica');
   updKey(); runBar(x.ref) }
 // ---------- internet song ----------
-function openWeb(ref){ const x0=XM.get(ref); if(x0&&x0.src==='cm') return openCm(x0); if(x0&&ITX[ref]) return openItx(x0); openWebRaw(ref) }
+function openWeb(ref){ const x0=XM.get(ref); if(x0&&x0.src==='cm') return openCm(x0); if(x0&&(ITX[ref]||(ITX._gp&&ITX._gp[ref]))) return openItx(x0); openWebRaw(ref) }
 // cantos de internet con la letra y los acordes ya incorporados: misma vista que los demás (tono, dibujos, zoom)
 function itxOf(ref,vi){ const v=ITX[ref]; if(!v) return null; if(typeof v==='string') return v; return vi>0&&v.v[vi-1]?v.v[vi-1][1]:v.t }
 function openItx(x,vi){ if(vi==null) vi=store.get('vi:'+x.ref,0);
@@ -1845,10 +1845,10 @@ function openItx(x,vi){ if(vi==null) vi=store.get('vi:'+x.ref,0);
   $('vinfo').querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>{ store.set('vi:'+x.ref,+b.dataset.vi); openItx(x,+b.dataset.vi) });
   $('vbtns').innerHTML=P.yt||'';
   const np=x.src==='gpd'&&ITX._gp&&ITX._gp[x.ref];
-  cur.pages=np||0; cur.sheet=!!np&&store.get('ov:'+x.ref,'t')==='h'; sheetUI();
+  cur.pages=np||0; cur.notx=!s.tx; cur.sheet=!!np&&(cur.notx||store.get('ov:'+x.ref,'t')==='h'); sheetUI();
   updKey(); runBar(x.ref) }
 // partitura guardada (Pueblo de Dios): se alterna con el texto, como «Ver hoja original»
-function sheetUI(){ const b=$('ovbar'); if(!cur.pages){ b.hidden=true; b.innerHTML=''; return } b.hidden=false;
+function sheetUI(){ const b=$('ovbar'); if(!cur.pages){ b.hidden=true; b.innerHTML=''; return } if(cur.notx){ b.hidden=false; b.innerHTML='<p class="note" style="margin:0">Partitura guardada en la app (anda sin internet). La letra como texto se está cargando de a poco.</p>'; renderUserBody(); return } b.hidden=false;
   b.innerHTML=`<button class="toolbtn" id="ovtg">${cur.sheet?'Ver como texto':'Ver la partitura'}</button>`;
   $('ovtg').onclick=()=>{ cur.sheet=!cur.sheet; store.set('ov:'+cur.id,cur.sheet?'h':'t'); sheetUI(); renderUserBody(); $('scroller').scrollTop=0 }; renderUserBody() }
 function webParts(x){
