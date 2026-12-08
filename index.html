@@ -982,6 +982,11 @@ function searchSongs(pool,nq,words){
   lyr.sort((a,b)=>a.score-b.score||CMP(a.s.nt,b.s.nt));
   return {tit,lyr};
 }
+const _lyN=new Map();
+function lyHit(x,nq,words){ const t=ITX&&ITX[x.ref]; if(typeof t!=='string') return 2;
+  let L=_lyN.get(x.ref); if(!L){ L=t.split('\n').map(norm); _lyN.set(x.ref,L) }
+  if(L.some(l=>l.includes(nq))||L.join(' ').replace(/ +/g,' ').includes(nq)) return 0;
+  if(L.some(l=>words.every(w=>l.includes(w)))) return 1; return 2 }
 const LYSTOP=new Set('a la las el los de del y o e u en que al un una lo le les se me te mi tu su no'.split(' '));
 function searchWebLyr(words,pool,skip){ const w=words.filter(x=>!LYSTOP.has(x)&&x.length>1); if(!w.length) return []; const last=w.length-1;
   return pool.filter(x=>x.ly&&!skip.has(x)&&w.every((q,i)=>x.ly.includes(' '+q+(i===last?'':' ')))).sort((a,b)=>CMP(a.nt,b.nt)) }
@@ -1151,7 +1156,8 @@ function renderSongs(m,nq,words,fav,bookOnly){
     const A=searchSongs(pool,nq,words), B=searchSongs(upool,nq,words), WW=searchWeb(nq,words,wpool);
     const WL=searchWebLyr(words,wpool,new Set(WW)), CT=searchWeb(nq,words,cpool), CL=searchWebLyr(words,cpool,new Set(CT));
     const T=[...B.tit.map(x=>itemUser(x.s)),...A.tit.map(x=>itemSong(x.s)),...CT.map(itemWeb)];
-    const L=[...B.lyr.map(x=>itemUser(x.s,hl(x.s.lines[x.li],words,nq))),...A.lyr.map(x=>itemSong(x.s,hl(x.s.lines[x.li],words,nq))),...CL.map(itemWeb)];
+    // en la letra: primero los que tienen la frase tal cual, después los que tienen las palabras en un mismo renglón y al final las sueltas
+    const L=[...B.lyr.map(x=>({sc:x.score,el:()=>itemUser(x.s,hl(x.s.lines[x.li],words,nq))})),...A.lyr.map(x=>({sc:x.score,el:()=>itemSong(x.s,hl(x.s.lines[x.li],words,nq))})),...CL.map(x=>({sc:lyHit(x,nq,words),el:()=>itemWeb(x)}))].map((x,i)=>(x.i=i,x)).sort((a,b)=>a.sc-b.sc||a.i-b.i).map(x=>x.el());
     if(!T.length&&!L.length&&!WW.length&&!WL.length){ m.insertAdjacentHTML('beforeend',`<p class="empty">No encontré «${esc(qv)}» ni en títulos ni en letras. Probá con menos palabras o con otra frase de la canción.</p>`); return }
     if(T.length) group(m,'En el título',T.length,T);
     if(L.length) group(m,'En la letra',L.length,L);
@@ -1442,7 +1448,7 @@ async function shareMisa(){
 
 // ---------- novedades (la primera es la que se muestra en Hoy) ----------
 const NEWS=[
- {id:'n07dicd',f:'7 de diciembre, tarde',items:['<b>Hoy</b> quedó más simple: el domingo, la oración del día, las lecturas y el salmo. Los <b>momentos de la misa</b> y las <b>celebraciones</b> ahora están arriba de todo en <b>Cantos</b>.','El momento de oración se prepara desde <b>Preparar</b>.']},
+ {id:'n07dicd',f:'7 de diciembre, tarde',items:['Al buscar por una frase de la letra, primero aparecen los cantos que la tienen <b>tal cual</b>, y después los que tienen las palabras sueltas.','76 cantos que todavía se veían como foto de la hoja (por ejemplo la versión de Athenas de <b>Digno de alabar</b>, <b>Todo es tuyo</b> o <b>Glorioso Rey en la cruz</b>) ahora están como texto con acordes: se pueden transportar y agrandar.','<b>Hoy</b> quedó más simple: el domingo, la oración del día, las lecturas y el salmo. Los <b>momentos de la misa</b> y las <b>celebraciones</b> ahora están arriba de todo en <b>Cantos</b>.','El momento de oración se prepara desde <b>Preparar</b>.']},
  {id:'n07dicc',f:'7 de diciembre',items:['Los cantos de <b>Pueblo de Dios</b> que antes solo se abrían por internet ahora tienen la <b>letra como texto</b> (con acordes cuando la partitura los trae) y la partitura guardada en la app: andan sin conexión, se pueden transportar y agregar a una misa o a un momento de oración.']},
  {id:'n07dicb',f:'7 de diciembre',items:['La pestaña <b>Misa</b> ahora se llama <b>Preparar</b>. Arriba hay dos botones: <b>Preparar una misa</b> y <b>Preparar un momento de oración</b>.','<b>Momento de oración</b> (nuevo): para adoración, retiros y encuentros. Elegís los cantos que quieras, ordenados en partes (Inicio, Alabanza, Palabra, Silencio y adoración, Envío) o como una lista; le ponés notas, lo compartís por WhatsApp, lo proyectás y lo vas pasando canto por canto con <b>Empezar</b>. También se puede empezar desde <b>Hoy</b>.']},
  {id:'n07dic',f:'7 de diciembre',items:['Cuando un canto está en otro cancionero (por ejemplo Pastoral de Música o Jésed), ahora aparece como <b>versión 2</b> dentro de la app, pasada a texto con acordes, en lugar de un enlace a internet.','Los cantos se ven en <b>minúscula</b>: los renglones que venían todos en MAYÚSCULAS se pasan a minúscula, con mayúscula solo al comienzo y en los nombres propios.','Acordes mejor ubicados: ya no cortan palabras al medio (por ejemplo «l o que soy»), sobre todo en los de Athenas.','<b>Filtros</b>: si entrabas a un filtro desde Hoy (por ejemplo Comunión), al cambiarlo o quitarlo volvía a aparecer el de antes. Ya no pasa.','«Tú pones lo demás» y «Un día de bodas» son el mismo canto: quedó uno solo, que se encuentra con los dos nombres. Se sacó «¿Quién dijo que todo está perdido?», que no es un canto para la misa.']},
