@@ -846,7 +846,7 @@ async function initDb(){
 }
 // parse free text: chord lines (all tokens chords) + inline [C]
 function isChordLine(line){ const toks=line.trim().split(/\s+/).filter(Boolean); if(!toks.length) return false;
-  let n=0; for(const t of toks){ if(/^(\||\/|x\d+|\(?bis\)?|\(x?\d+\)|-|\.\.\.?|=?\(\*\)|\*|\(x\))$/i.test(t)) continue; const c=t.replace(/^\(|\)$/g,''); if(!toEng(c)) return false; n++ } return n>0 }
+  let n=0; for(const t of toks){ if(/^(\||\/|%|x\d+|\(?bis\)?|\(x?\d+\)|-|\.\.\.?|=?\(\*\)|\*|\(x\))$/i.test(t)) continue; const c=t.replace(/^\(|\)$/g,''); if(!toEng(c)) return false; n++ } return n>0 }
 function parseSong(tx){ return (tx||'').replace(/\r/g,'').split('\n').map(text=>({text,ch:isChordLine(text)})) }
 function songChords(s){ const out=[]; parseSong(s.tx).forEach(l=>{ if(l.ch) l.text.trim().split(/\s+/).forEach(t=>{const e=toEng(t.replace(/^\(|\)$/g,'')); if(e) out.push(e)}); else (l.text.match(/\[([^\]]+)\]/g)||[]).forEach(b=>{const e=toEng(b.slice(1,-1)); if(e) out.push(e)}) }); return out }
 // tonalidad de inicio: la que mejor explica los acordes de la primera estrofa (no solo el primer acorde)
@@ -923,7 +923,8 @@ function renderText(s,n){
   for(let i=0;i<P.length;i++){ const l=P[i];
     if(!l.text.trim()){ if(html.length&&html[html.length-1]!=='<p class="gap"></p>') html.push('<p class="gap"></p>'); continue }
     if(l.ch){ const C=chordsOf(l.text), nx=P[i+1];
-      if(nx&&!nx.ch&&nx.text.trim()&&!/\[/.test(nx.text)){
+      // un renglón de compases (| C | % |) es instrumental: va solo, no se pega a la letra que sigue
+      if(nx&&!nx.ch&&nx.text.trim()&&!/\[/.test(nx.text)&&!/[|%]/.test(l.text)){
         let ly=nx.text.replace(/\s+$/,''); const lastC=C.length?C[C.length-1][0]:0; if(lastC>=ly.length) ly=ly+' '.repeat(lastC-ly.length+1);
         const at=new Map(C.map(([p,c])=>[p,c]));
         // el acorde puede quedar volado sobre lo que sigue si hay lugar hasta el próximo acorde: así la letra no se separa sin necesidad
@@ -1596,7 +1597,16 @@ function useScore(r){ const u=store.get('uso',{})||{}; return misaCount(r)*5+(u[
 // ---------- cantos repetidos: un solo canto en la lista y sus versiones adentro ----------
 function inApp(x){ return x.src==='cm'||!!ITX[x.ref]||!!(ITX._gp&&ITX._gp[x.ref]) }
 function grpRank(r){ if(typeof r==='number') return D.songs[r]&&!D.songs[r].src?0:3; const x=XM.get(r); return !x?9:x.src==='cm'?1:ITX[r]?2:4 }
-function applyGroups(){ VG=new Map(); (META.gr||[]).forEach(g0=>{
+// las otras versiones (mismo canto en otro cancionero) van todas arriba, como versión 1, 2, 3…
+function allGroups(){ const P=new Map(); const f=x=>{ x=String(x); while(P.has(x)&&P.get(x)!==x) x=P.get(x); return x }; const u=(a,b)=>{ const A=f(a),B=f(b); if(A!==B) P.set(A,B) };
+  const ok=r=>typeof r==='number'?!!D.songs[r]&&D.songs[r].hide!==-1:XM.has(r);
+  const key=r=>/^\d+$/.test(String(r))?+r:String(r); const all=new Set();
+  const add=(a,b)=>{ if(!ok(a)||!ok(b)||String(a)===String(b)) return; all.add(String(a)); all.add(String(b)); u(a,b) };
+  (META.gr||[]).forEach(g=>{ for(let i=1;i<g.length;i++) add(g[0],g[i]) });
+  D.songs.forEach(s=>{ if(typeof s.hide==='number'&&s.hide>=0) add(s.i,s.hide); (s.alt||[]).forEach(a=>add(s.i,a)) });
+  XM.forEach((x,r)=>{ [typeof x.raw.hide==='number'||typeof x.raw.hide==='string'?x.raw.hide:null,...(x.raw.alt||[])].forEach(a=>{ if(a!=null&&a!==-1) add(r,a) }) });
+  const G=new Map(); all.forEach(r=>{ const k=f(r); if(!G.has(k)) G.set(k,[]); G.get(k).push(key(r)) }); return [...G.values()] }
+function applyGroups(){ VG=new Map(); allGroups().forEach(g0=>{
     const g=g0.filter(r=>typeof r==='number'?!!D.songs[r]:XM.has(r)); if(g.length<2) return;
     g.sort((a,b)=>useScore(b)-useScore(a)||grpRank(a)-grpRank(b));
     const p=g[0];
@@ -1681,7 +1691,6 @@ function openSong(s){
   if(!s.ath) info+=(s.au?`<p style="margin:0 0 8px"><span class="note">Autor o intérprete:</span> <b>${esc(s.au)}</b></p>`:'')+(s.tema?`<p style="margin:0 0 8px"><span class="note">Tema:</span> ${esc(s.tema)}</p>`:'')+tagLinks(s);
   if(!s.s.length) info+=`<p class="note">${s.fu?'Letra y acordes: '+esc(s.fu)+'.':'Sumado al cancionero.'}</p>`;
   else info+=`<p class="note">${s.src==='bev'?'Partitura '+book.replace(/^del/,'del'):'Página '+num(first)+(last!==first?'–'+num(last):'')+' '+book}.`+'</p>';
-  info+=altBlock(s.alt,s.hide);
   if(s.gp) info+=gpdBlock(s.gp);
   if(s.j) info+=`<a class="golink second" style="margin-top:12px" href="${JBASE+s.j.u}#page=${s.j.p}" target="_blank" rel="noopener">Ver la versión de Jésed</a><p class="note" style="margin-top:6px">PDF oficial de Jésed, álbum «${esc(s.j.al)}», página ${s.j.p}.</p>`;
   $('vinfo').innerHTML=info;
@@ -1886,7 +1895,7 @@ function webParts(x){
     btn='Abrir letra y acordes'; note='Se abre dentro de la app y necesita conexión. Ahí podés cambiar el tono.'; }
   else { who='Cancionero Católico Web'; rows=`${row('Autor',x.raw.a)}`;
     btn='Abrir letra y acordes'; note='Se abre dentro de la app y necesita conexión. Ahí podés cambiar el tono y ocultar los acordes.'; }
-  extra+=altBlock(x.raw.alt,x.raw.hide);
+
   if(x.src!=='gpd'&&x.raw.gp) extra+=gpdBlock(x.raw.gp);
   // para escuchar: el video y la grabación que trae la página de cada canto; si no hay, buscar en YouTube
   const lnk=(u,t)=>`<a class="golink second" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
