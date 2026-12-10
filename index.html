@@ -4123,7 +4123,11 @@ function nextMisa(){ const t=lectISO(agToday()); const lim=new Date(agToday()); 
   h2.mgrp:first-child{margin-top:8px}
   .masg > .sec{background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
   .masg > .sec > h3{font-family:inherit;font-size:17px;font-weight:700;letter-spacing:0;margin:0 0 4px;line-height:1.3}
-  .masg > .sec > .note{margin-top:0}`; document.head.appendChild(st) })();
+  .masg > .sec > .note{margin-top:0}
+  .masg > ul.menu{margin:0 0 14px}
+  .masg > .sec{margin:0 0 14px}
+  .masg > h2.mgrp{margin:26px 4px 10px}
+  .masg > h2.mgrp:first-child{margin-top:10px}`; document.head.appendChild(st) })();
 // la misa que había antes de este cambio pasa a la agenda
 (function(){ try{ if(!store.get('agMig',false)){ store.set('agMig',true); if(list.length||store.get('misaId','')) agPersist() }
   // si la misa abierta ya pasó, los cantos nuevos van a una misa nueva (la pasada queda en Anteriores)
