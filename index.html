@@ -1301,7 +1301,7 @@ function renderHoy(m){
 function sameDay(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate() }
 function shelfCard(x){ const a=document.createElement('a'); const isC=typeof x.i==='number';
   a.href='#'+(isC?'c'+x.i:x.ref); a.className=isC?'k':'';
-  a.innerHTML=`<b>${esc(x.t)}</b><span>${esc(isC?(namesOf(MOM,x.m).slice(0,1)[0]||''):(x.badge))}</span>`; return a }
+  a.innerHTML=`<b>${esc(x.t)}</b><span>${esc(isC?(namesOf(MOM,x.m).slice(0,1)[0]||''):(x.src==='lc'?okAu(x.raw.a):x.badge))}</span>`; return a }
 const ORDO=[['Ritos iniciales',['ent','per','glo']],['Liturgia de la Palabra',['sal','ale']],['Liturgia eucarística',['ofr','san','pad','cor','com','acc']],['Despedida',['env','mar']]];
 function gpdPsalms(r){ const n=/salmo\s+(\d+)/i.exec(r.ref); return n&&GPS.get(n[1])||[] }
 
@@ -1417,7 +1417,7 @@ function openPicker(code){
   const sea=SEASON.code;
   const anyM=ORORD.includes(code);
   const all=[...D.songs.filter(s=>s.hide==null&&(anyM||(s.m||[]).includes(code))).map(s=>({ref:s.i,t:s.t,nt:s.nt,tl:s.tl||[],lt:s.lt,ev:s.ev,sub:'',fav:favs.has(s.i)})),
-    ...X.filter(x=>!x.hide&&(anyM?inApp(x):x.m.includes(code))).map(x=>({ref:x.ref,t:x.t,nt:x.nt,tl:x.tl||[],lt:x.raw.lt,ev:x.raw.ev,sub:x.badge,fav:favs.has(x.ref)})),
+    ...X.filter(x=>!x.hide&&(anyM?inApp(x):x.m.includes(code))).map(x=>({ref:x.ref,t:x.t,nt:x.nt,tl:x.tl||[],lt:x.raw.lt,ev:x.raw.ev,sub:x.src==='lc'?okAu(x.raw.a):x.badge,fav:favs.has(x.ref)})),
     ...[...U.values()].filter(s=>anyM||MO_TXT[norm(s.mo||'').trim()]===code).map(s=>({ref:'u'+s.id,t:s.t,nt:s.nt,tl:[],sub:'mía',fav:favs.has('u'+s.id)}))];
   const aleNo=code==='ale'&&noAleluya(), gloNo=code==='glo'&&noGloria();
   const score=x=>(sea!=='ord'&&x.tl.includes(sea)?0:sea==='ord'&&!x.tl.length?1:2)-(x.fav?2:0)+(sea==='ord'&&x.tl.length?2:0)+(x.lt==='nol'?(ORDIN.includes(code)?6:1):0)+(x.ev?3:0)+(aleNo&&/aleluy|aleluia|alleluia/.test(x.nt)?8:0);
@@ -1898,7 +1898,7 @@ function webParts(x){
     btn='Abrir la letra (PDF)'; note=`Es un PDF de la Pastoral Juvenil Salesiana de España con la letra, sin acordes; la canción está en la página ${x.raw.pg}. Necesita conexión.`; }
   else if(x.src==='lc'&&x.raw.site){ who=x.raw.b; rows=`${row('Autor',x.raw.a)}`;
     btn='Abrir la letra'; note='Se abre en '+x.raw.site+' y necesita conexión.'; }
-  else if(x.src==='lc'){ who=x.raw.a||!(x.raw.sp||[]).length?'LaCuerda':'Canción salesiana en LaCuerda'; rows=`${row('Autor',x.raw.a)}`;
+  else if(x.src==='lc'){ who=okAu(x.raw.a)||((x.raw.sp||[]).length?'Canción salesiana':''); rows=`${row('Autor',x.raw.a)}`;
     btn='Abrir letra y acordes'; note='Se abre en acordes.lacuerda.net y necesita conexión. Ahí podés cambiar el tono.'; }
   else { who='Cancionero Católico Web'; rows=`${row('Autor',x.raw.a)}`;
     btn='Abrir letra y acordes'; note='Se abre en recursoscatolicos.com.ar y necesita conexión. Ahí podés cambiar el tono y ocultar los acordes.'; }
@@ -1918,7 +1918,7 @@ function openWebRaw(ref){
   if(!x){ $('wbody').innerHTML=`<p class="note">Sin conexión no puedo mostrar los datos de esta canción.</p>`; return }
   const {who,rows,tags,extra,btn,note,yt}=webParts(x);
   const vb=verBar(ref); setTimeout(()=>fitTitle('wt'),0);
-  $('wbody').innerHTML=`${vb}<p class="who">${esc(who)}</p><h3>${esc(x.t)}</h3>${tags}${evBox(x.raw.ev,x.raw.evo)}${rows?`<dl class="meta">${rows}</dl>`:''}${extra}
+  $('wbody').innerHTML=`${vb}${who?`<p class="who">${esc(who)}</p>`:''}<h3>${esc(x.t)}</h3>${tags}${evBox(x.raw.ev,x.raw.evo)}${rows?`<dl class="meta">${rows}</dl>`:''}${extra}
     <a class="golink" href="${x.url}" target="_blank" rel="noopener">${btn}</a>${yt}
     <p class="note">${note}${savable(x)?' Si la marcás con la estrella o la agregás a la misa, queda guardada en el teléfono.':''}</p>${savable(x)?'<div id="offl" class="note"></div>':''}<div id="wdiag"></div>`;
   if(x.raw.ch&&x.raw.ch.length) diagBlock($('wdiag'),x.raw.ch,x.src==='gpd'&&x.raw.cho?'Leídos de la partitura escaneada: revisalos con la hoja.':'');
