@@ -25,7 +25,14 @@
   --navh:64px;
 }
 :root[data-lit="morado"]{--lit:#5b4489;--lit-deep:#3e2d60;--lit-soft:#ece6f4}
-:root[data-lit="blanco"]{--lit:#8a691c;--lit-deep:#634d0e;--lit-soft:#f5edda}
+:root[data-lit="blanco"]{--lit:#a8821f;--lit-deep:#6e5413;--lit-soft:#f7f0dc;--lit-on:#1f1805;--hero:#fbf7ec}
+/* el blanco se ve blanco: encabezado marfil con detalles dorados, en modo claro y oscuro */
+:root:not([data-hc])[data-lit="blanco"] .hero{background:#fbf7ec;color:#3d3008;box-shadow:inset 0 -2px 0 #c9a13a}
+:root:not([data-hc])[data-lit="blanco"] .hero :is(.when,.cy){color:#7a6220;opacity:1}
+:root:not([data-hc])[data-lit="blanco"] .hero .also{background:rgba(201,161,58,.16)}
+:root:not([data-hc])[data-lit="blanco"] .hero .pill.on-lit{background:#c9a13a;color:#2b2105}
+:root:not([data-hc])[data-lit="blanco"] .splash{background:#fbf7ec;color:#3d3008}
+:root:not([data-hc])[data-lit="blanco"] #portada .hero2{background:#fbf7ec;color:#3d3008}
 :root[data-lit="rojo"]{--lit:#9b2f2f;--lit-deep:#6e1e1e;--lit-soft:#f6e3e1}
 :root[data-lit="rosa"]{--lit:#a5527a;--lit-deep:#783556;--lit-soft:#f7e5ed}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
