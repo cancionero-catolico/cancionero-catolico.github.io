@@ -820,7 +820,18 @@ function ytQuery(t,extra){
   if(q===q.toUpperCase()) q=q.toLowerCase();
   return 'https://www.youtube.com/results?search_query='+encodeURIComponent((q+' '+(extra||'')).trim());
 }
-function ytButton(t,extra){ return `<a class="golink second" href="${ytQuery(t,extra)}" target="_blank" rel="noopener">Buscar en YouTube</a>` }
+function ytButton(t,extra,ctx){ return `<a class="golink second" href="${ctx?ytPsalm(t,extra,ctx):ytQuery(t,extra)}" target="_blank" rel="noopener">Buscar en YouTube</a>` }
+// salmos: buscar por número + antífona + autor (con el título solo aparece cualquier cosa)
+function ytPsalm(t,extra,ctx){ const m=ctx.m||[], txt=String(ctx.txt||''), T=String(t||'');
+  if(!m.includes('sal')&&!/salmo/i.test(T)) return ytQuery(t,extra);
+  const nm=(T.match(/salmo\s*(\d{1,3})/i)||txt.match(/salmo\s*(\d{1,3})/i)||[])[1];
+  if(!nm) return ytQuery(t,extra);
+  let ant=''; const dash=T.match(/salmo\s*\d+[^–—-]*[–—-]\s*(.+)$/i);
+  if(dash) ant=dash[1]; else { ant=(META.fl||{})[String(ctx.ref)]||''; if(!ant||/^salmo/i.test(ant)) ant=T.replace(/\(.*?\)/g,' ') }
+  ant=ant.replace(/^\s*R[\/.]\s*/,'').replace(/[¡!¿?«»“”"()]/g,' ').split(/\s+/).filter(Boolean).slice(0,9).join(' ');
+  const au=extra&&extra!=='canción católica'?extra:'';
+  const q=['Salmo '+nm,ant,au].filter(Boolean).join(' ');
+  return 'https://www.youtube.com/results?search_query='+encodeURIComponent((q===q.toUpperCase()?q.toLowerCase():q).replace(/\s+/g,' ').trim()) }
 // ---------- offline copies (Android app) ----------
 function savable(x){ return HAS_APP&&x&&x.src!=='jes'&&x.src!=='gpd'&&!/\.pdf(#|$)/i.test(x.url) }
 function keepOffline(ref){ const x=XM.get(ref); if(savable(x)) try{ App.saveOffline(x.url) }catch(e){} }
@@ -1710,7 +1721,7 @@ function openSong(s){
   if(s.j) info+=`<a class="golink second" style="margin-top:12px" href="${JBASE+s.j.u}#page=${s.j.p}" target="_blank" rel="noopener">Ver la versión de Jésed</a><p class="note" style="margin-top:6px">PDF oficial de Jésed, álbum «${esc(s.j.al)}», página ${s.j.p}.</p>`;
   $('vinfo').innerHTML=info;
   const aud=s.ao?`<div class="player" style="margin-bottom:10px"><p>Escuchar</p><audio controls preload="none" src="https://cancionero-catolico.github.io/${esc(s.ao)}"></audio><a class="note" href="https://cancionero-catolico.github.io/${esc(s.ao)}" target="_blank" rel="noopener">Si no suena, abrí el audio aparte</a></div>`:'';
-  $('vbtns').innerHTML=aud+(s.y?`<a class="golink second" href="${esc(s.y)}" target="_blank" rel="noopener">${/results\?/.test(s.y)?'Buscar el video de Athenas':/spotify/.test(s.y)?'Escuchar en Spotify':/tiktok/.test(s.y)?'Escucharlo en TikTok':'Ver el video en YouTube'}</a>`:ytButton(s.t,s.au||(/\(/.test(s.t)?'':'canción católica')));
+  $('vbtns').innerHTML=aud+(s.y?`<a class="golink second" href="${esc(s.y)}" target="_blank" rel="noopener">${/results\?/.test(s.y)?'Buscar el video de Athenas':/spotify/.test(s.y)?'Escuchar en Spotify':/tiktok/.test(s.y)?'Escucharlo en TikTok':'Ver el video en YouTube'}</a>`:ytButton(s.t,s.au||(/\(/.test(s.t)?'':'canción católica'),{ref:s.i,m:s.m,txt:(s.at||'')+' '+((typeof OWN!=='undefined'&&OWN&&OWN[s.i])||'').slice(0,80)}));
   cur.z=store.get('z:'+s.i,1); cur.h=RH[s.i]?store.get('h:'+s.i,0):0; $('segwrap').hidden=!!cur.tx; harmUI(); if(!cur.tx) buildSegs(); ovUI(); updKey(); applyZoom(false);
   runBar(s.i);
 }
@@ -1863,7 +1874,7 @@ function openCm(x){ const s={id:x.ref,t:x.t,tx:x.raw.tx,au:x.raw.au||'',k:x.raw.
   $('segs').innerHTML=''; $('segs').style.width='';
   const w=x.web&&XM.get(x.web);
   $('vinfo').innerHTML=`<p class="note">Canto ${x.raw.n} ${x.raw.bk?'de '+esc(x.raw.bk):'del Cancionero Maestro'}.${x.raw.c?' Tema: '+esc(x.raw.c)+'.':''}${w?` También está en ${esc(w.badge)}.`:''}</p>`+tagLinks({m:x.m,tl:x.tl});
-  $('vbtns').innerHTML=ytButton(x.t,'canción católica');
+  $('vbtns').innerHTML=ytButton(x.t,'canción católica',{ref:x.ref,m:x.m,txt:(x.raw.tx||'').slice(0,80)});
   updKey(); runBar(x.ref) }
 // ---------- internet song ----------
 function openWeb(ref){ const x0=XM.get(ref); if(x0&&x0.src==='cm') return openCm(x0); if(x0&&(ITX[ref]||(ITX._gp&&ITX._gp[ref]))) return openItx(x0); openWebRaw(ref) }
@@ -1916,7 +1927,7 @@ function webParts(x){
   const lnk=(u,t)=>`<a class="golink second" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
   const spU=u=>String(u||'').replace('/embed/track/','/track/');
   let yt=(x.raw.yt?lnk(x.raw.yt,'Ver el video en YouTube'):'')+(typeof x.raw.spo==='string'&&x.raw.spo?lnk(spU(x.raw.spo),'Escuchar en Spotify'):'')+(x.raw.tu?lnk(x.raw.tu,'Ver el tutorial'):'');
-  if(!x.raw.yt) yt+=ytButton(x.t,x.src==='jes'?'Jésed':x.src==='gpd'?'Grupo Pueblo de Dios':(Array.isArray(x.raw.a)?x.raw.a[0]:x.raw.a)||'canción católica');
+  if(!x.raw.yt) yt+=ytButton(x.t,x.src==='jes'?'Jésed':x.src==='gpd'?'Grupo Pueblo de Dios':(Array.isArray(x.raw.a)?x.raw.a[0]:x.raw.a)||'canción católica',{ref:x.ref,m:x.m,txt:''});
   return {who,rows,tags,extra,btn,note,yt}
 }
 function openWebRaw(ref){
