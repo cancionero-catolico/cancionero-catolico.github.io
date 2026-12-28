@@ -683,7 +683,7 @@ const LIT=(()=>{
   function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return D(y,mo,da) }
   function adv1(y){ const x=D(y,12,25); const adv4=add(x,-(x.getDay()===0?7:x.getDay())); return add(adv4,-21) }
   function cycle(d){ const y=d>=adv1(d.getFullYear())?d.getFullYear()+1:d.getFullYear(); return ['C','A','B'][y%3] }
-  function epiphany(y){ for(let k=2;k<=8;k++){ const x=D(y,1,k); if(x.getDay()===0) return x } }
+  function epiphany(y){ return D(y,1,6) } // en la Argentina la Epifanía es el 6 de enero
   // Returns {name, key} for a given date, or null if it is an ordinary weekday
   function day(d){
     d=D(d.getFullYear(),d.getMonth()+1,d.getDate()); const y=d.getFullYear(), sun=d.getDay()===0;
@@ -693,11 +693,11 @@ const LIT=(()=>{
     if(same(d,ash)) return {name:'Miércoles de Ceniza',key:'ceniza'};
     if(same(d,add(E,-3))) return {name:'Jueves Santo',key:'jueves santo en la cena'};
     if(same(d,add(E,-2))) return {name:'Viernes Santo',key:'viernes santo'};
+    if(d.getMonth()===0&&d.getDate()===6) return {name:'Epifanía del Señor',key:'epifania'};
     if(!sun) return null;
     // Christmas season (start of the year)
-    const ep=epiphany(y); let bap=add(ep,7); if(ep.getDate()>=7) bap=null; // Baptism moves to Monday
-    if(d<ep) return {name:'Domingo después de Navidad',key:'sagrada familia'};
-    if(same(d,ep)) return {name:'Epifanía del Señor',key:'epifania'};
+    const ep=epiphany(y), bap=add(ep,7-ep.getDay()); // Bautismo: el domingo siguiente al 6 de enero
+    if(d<ep) return {name:'II Domingo después de Navidad',key:'ii domingo despues de navidad'};
     if(bap&&same(d,bap)) return {name:'Bautismo del Señor',key:'bautismo'};
     // Advent / Christmas season (end of the year)
     if(d>=A1&&d<D(y,12,25)){ const k=1+diff(d,A1)/7; return {name:ROM[k].toUpperCase()+' Domingo de Adviento',key:ROM[k]+' domingo de adviento'} }
