@@ -1425,6 +1425,16 @@ function litWarn(r,code){ const i=litInfo(r); if(!i||isOr()) return '';
   if(noAleluya()&&/aleluy|aleluia|alleluia/.test(i.nt||'')) return '<em class="litw">⚠ Tiene «Aleluya»: en Cuaresma no se canta</em>';
   return '' }
 function mk(t,label,fn){const b=document.createElement('button');b.className='mini';b.textContent=t;b.setAttribute('aria-label',label);b.onclick=fn;return b}
+// salmo del día: cruza la antífona y el número del salmo de las lecturas con los salmos del cancionero
+const SAL_STOP=new Set('que los las del con por para una sus tus mis nos ese esta este señor senor dios'.split(' '));
+function salToks(s){ return norm(s).split(/\s+/).filter(w=>w.length>2&&!SAL_STOP.has(w)) }
+function salNums(t){ const o=new Set(); String(t||'').replace(/salmo\s*(\d{1,3})(?:\s*\((\d{1,3})(?:-\d+)?\))?/gi,(m,a,b)=>{o.add(a); if(b) o.add(b)}); return o }
+function salMatch(ps,all){ return ps.map(p=>{ const num=(p.ref.match(/Sal\s*(\d+)/i)||[])[1]||'', ant=(String(p.tx||'').split('\n').find(l=>/^R\./.test(l))||'').replace(/^R\.\s*/,'');
+    const at=salToks(ant); if(!at.length&&!num) return null;
+    const hits=all.filter(x=>{ const nums=salNums(x.t+' '+(x.at||'')); const ct=new Set(salToks(x.t+' '+(x.fl||'')));
+      const sim=at.length?at.filter(w=>ct.has(w)).length/at.length:0;
+      return (num&&nums.has(num)&&sim>=0.4)||sim>=0.75 }).sort((a,b)=>(b.ath-a.ath)||CMP(a.nt,b.nt));
+    return {ref:p.ref.replace(/^Sal\b/,'Salmo'),ant,hits} }).filter(g=>g&&g.hits.length) }
 function openPicker(code){
   const ov=document.createElement('div'); ov.className='pick'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Elegir '+nameIn(MOM,code));
   ov.innerHTML=`<div class="panel"><div class="ph"><div class="row"><h3>${esc(nameIn(MOM,code))}</h3><button class="iconbtn" aria-label="Cerrar">✕</button></div>
@@ -1434,8 +1444,8 @@ function openPicker(code){
   const inp=ov.querySelector('input'), box=ov.querySelector('.list');
   const sea=SEASON.code;
   const anyM=ORORD.includes(code);
-  const all=[...D.songs.filter(s=>s.hide==null&&(anyM||(s.m||[]).includes(code))).map(s=>({ref:s.i,t:s.t,nt:s.nt,tl:s.tl||[],lt:s.lt,ev:s.ev,sub:'',fav:favs.has(s.i)})),
-    ...X.filter(x=>!x.hide&&(anyM?inApp(x):x.m.includes(code))).map(x=>({ref:x.ref,t:x.t,nt:x.nt,tl:x.tl||[],lt:x.raw.lt,ev:x.raw.ev,sub:extSub(x),fav:favs.has(x.ref)})),
+  const all=[...D.songs.filter(s=>s.hide==null&&(anyM||(s.m||[]).includes(code))).map(s=>({ref:s.i,t:s.t,nt:s.nt,tl:s.tl||[],lt:s.lt,ev:s.ev,sub:'',fav:favs.has(s.i),at:s.at||'',ath:(s.src==='ath'||/athenas/i.test(String(s.au||'')+String(s.fu||'')))?1:0})),
+    ...X.filter(x=>!x.hide&&(anyM?inApp(x):x.m.includes(code))).map(x=>({ref:x.ref,t:x.t,nt:x.nt,tl:x.tl||[],lt:x.raw.lt,ev:x.raw.ev,sub:extSub(x),fav:favs.has(x.ref),at:'',ath:/athenas/i.test(String(x.raw.a||''))?1:0})),
     ...[...U.values()].filter(s=>anyM||MO_TXT[norm(s.mo||'').trim()]===code).map(s=>({ref:'u'+s.id,t:s.t,nt:s.nt,tl:[],sub:'mía',fav:favs.has('u'+s.id)}))];
   const aleNo=code==='ale'&&noAleluya(), gloNo=code==='glo'&&noGloria();
   const score=x=>(sea!=='ord'&&x.tl.includes(sea)?0:sea==='ord'&&!x.tl.length?1:2)-(x.fav?2:0)+(sea==='ord'&&x.tl.length?2:0)+(x.lt==='nol'?(ORDIN.includes(code)?6:1):0)+(x.ev?3:0)+(aleNo&&/aleluy|aleluia|alleluia/.test(x.nt)?8:0);
@@ -1443,11 +1453,18 @@ function openPicker(code){
   all.sort((a,b)=>(b.mc-a.mc)||score(a)-score(b)||(b.use-a.use)||CMP(a.nt,b.nt));
   function draw(){ const q=norm(inp.value).trim(), ws=q.split(' ').filter(Boolean); const res=ws.length?all.filter(x=>ws.every(w=>x.nt.includes(w))):all;
     box.innerHTML=''; const ul=document.createElement('ul'); ul.className='res';
-    res.slice(0,120).forEach(x=>{ const l=document.createElement('li'); const b=document.createElement('button'); b.className='r';
+    const row=x=>{ const l=document.createElement('li'); const b=document.createElement('button'); b.className='r';
       const inS=sea!=='ord'&&x.tl.includes(sea);
       b.innerHTML=`<span class="t">${x.fav?'<span style="color:var(--gold)">★</span> ':''}${esc(up(x.t))}</span><span class="sn">${[x.fl?`<i>“${esc(decap(x.fl))}”</i>`:'',x.mc?`<b>en ${x.mc} misa${x.mc>1?'s':''}</b>`:''].filter(Boolean).join(' · ')}${(x.fl||x.mc)&&[x.rt,x.sub].some(Boolean)?' · ':''}${esc([x.rt,x.sub,x.lt==='lit'?'Litúrgico':x.lt==='nol'?'No litúrgico':'',x.ev?'Origen evangélico: mejor para retiros':'',inS?SEASON_NAME[sea]:''].filter(Boolean).join(' · '))}</span><span class="k">${list.includes(x.ref)?'✓':'+'}</span>`;
-      b.onclick=()=>{ addToMisa(x.ref,code); close(); render(); toast(`«${x.t}» va en ${artMom(nameIn(MOM,code))}`) }; l.appendChild(b); ul.appendChild(l) });
+      b.onclick=()=>{ addToMisa(x.ref,code); close(); render(); toast(`«${x.t}» va en ${artMom(nameIn(MOM,code))}`) }; l.appendChild(b); ul.appendChild(l) };
+    const hd=t=>{ const l=document.createElement('li'); l.className='lt'; l.textContent=t; ul.appendChild(l) };
+    if(!ws.length&&SALD&&SALD.groups.length){ hd('Salmo del día · '+SALD.day);
+      SALD.groups.forEach(g=>{ if(SALD.groups.length>1||g.ant) hd(g.ref+(g.ant?' · R. '+g.ant:'')); g.hits.forEach(row) }); hd('Todos los salmos') }
+    res.slice(0,120).forEach(row);
     if(!res.length) box.innerHTML='<p class="empty">No encontré cantos para este momento con esa búsqueda.</p>'; else box.appendChild(ul) }
+  let SALD=null;
+  if(code==='sal'){ const iso=misaIso(); if(iso) lectDay(iso).then(d=>{ if(!d) return; const ps=(d.R||[]).filter(r=>r.k==='sal'); const groups=salMatch(ps,all);
+    if(groups.length){ SALD={day:d.t,groups}; if(ov.isConnected) draw() } }).catch(()=>{}) }
   inp.addEventListener('input',draw); draw();
 }
 async function shareMisa(){
